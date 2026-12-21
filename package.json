@@ -1,0 +1,26 @@
+{
+  "name": "omni-code-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Omni-Code — Custom local-first Windows desktop AI coding IDE",
+  "workspaces": [
+    "packages/engine",
+    "apps/desktop"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "verify:presets": "node scripts/verify-presets.mjs",
+    "typecheck": "npm run typecheck --workspace=packages/engine && npm run typecheck --workspace=apps/desktop",
+    "build": "npm run build --workspace=packages/engine && npm run build --workspace=apps/desktop",
+    "dev": "npm run dev --workspace=apps/desktop"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
