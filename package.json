@@ -1,37 +1,26 @@
 {
-  "name": "omni-code",
+  "name": "omni-code-app",
   "version": "0.1.0",
-  "description": "Omni-Code v2 — Local-first Windows desktop AI coding IDE",
-  "author": "Omni-Code",
-  "license": "MIT",
-  "main": "dist-electron/main/index.js",
+  "private": true,
+  "description": "Omni-Code — Custom local-first Windows desktop AI coding IDE",
+  "workspaces": [
+    "packages/engine",
+    "apps/desktop"
+  ],
   "scripts": {
-    "dev": "node scripts/dev.mjs",
-    "build:electron": "node scripts/build-electron.mjs",
-    "build:renderer": "vite build",
-    "build": "npm run typecheck && npm run build:renderer && npm run build:electron",
-    "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "pack": "npm run build && electron-builder --dir",
-    "dist": "npm run build && electron-builder --win"
-  },
-  "dependencies": {
-    "@vscode/ripgrep": "^1.15.9",
-    "electron-updater": "^6.3.9",
-    "lucide-react": "^0.475.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "test:e2e": "playwright test",
+    "verify:presets": "node scripts/verify-presets.mjs",
+    "typecheck": "npm run typecheck --workspace=packages/engine && npm run typecheck --workspace=apps/desktop",
+    "build": "npm run build --workspace=packages/engine && npm run build --workspace=apps/desktop",
+    "dev": "npm run dev --workspace=apps/desktop"
   },
   "devDependencies": {
-    "@types/node": "^22.13.4",
-    "@types/react": "^19.0.10",
-    "@types/react-dom": "^19.0.4",
-    "@vitejs/plugin-react": "^4.3.4",
-    "electron": "35.7.5",
-    "electron-builder": "^25.1.8",
-    "esbuild": "^0.25.0",
+    "@playwright/test": "^1.66.1",
     "typescript": "^5.7.3",
     "vitest": "^3.0.7"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

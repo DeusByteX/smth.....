@@ -1,0 +1,152 @@
+{
+  "billingUrls": {
+    "openai": "https://platform.openai.com/settings/organization/billing/overview",
+    "anthropic": "https://console.anthropic.com/settings/billing",
+    "openrouter": "https://openrouter.ai/credits",
+    "nvidia": "https://build.nvidia.com/",
+    "groq": "https://console.groq.com/settings/billing",
+    "together": "https://api.together.xyz/settings/billing",
+    "fireworks": "https://fireworks.ai/account/billing",
+    "deepseek": "https://platform.deepseek.com/top_up",
+    "mistral": "https://console.mistral.ai/billing/",
+    "xai": "https://console.x.ai/",
+    "google": "https://aistudio.google.com/",
+    "tokenrouter": "https://tokenrouter.com/dashboard/billing"
+  },
+  "rules": [
+    {
+      "id": "no-credits-code-or-msg",
+      "codes": ["insufficient_user_quota", "insufficient_quota", "billing_hard_limit_reached", "payment_required"],
+      "types": ["insufficient_quota"],
+      "messagePatterns": [
+        "insufficient balance",
+        "insufficient quota",
+        "credit balance is too low",
+        "exceeded your current quota",
+        "payment required",
+        "add credits",
+        "not enough credits"
+      ],
+      "category": "no_credits",
+      "message": "Your balance doesn't cover this model.",
+      "suggestion": "Add credits or pick a model your credits cover."
+    },
+    {
+      "id": "no-credits-402",
+      "statuses": [402],
+      "category": "no_credits",
+      "message": "Your balance doesn't cover this model.",
+      "suggestion": "Add credits or pick a model your credits cover."
+    },
+    {
+      "id": "invalid-key-jwt",
+      "statuses": [401],
+      "messagePatterns": ["jwt", "dot delimiter", "token format"],
+      "category": "invalid_key",
+      "message": "The key type or base URL does not match this provider.",
+      "suggestion": "Check that your API key belongs to this provider and verify the base URL."
+    },
+    {
+      "id": "invalid-key",
+      "statuses": [401],
+      "codes": ["invalid_api_key", "authentication_error", "unauthorized"],
+      "category": "invalid_key",
+      "message": "The provider rejected your API key.",
+      "suggestion": "Check that your API key is active, copied completely, and matches this provider."
+    },
+    {
+      "id": "region-blocked",
+      "statuses": [403, 451],
+      "codes": ["unsupported_country_region_territory", "country_not_supported"],
+      "messagePatterns": ["unsupported country", "region not supported", "not available in your country", "geo-blocked"],
+      "category": "region_blocked",
+      "message": "This provider or model is not available in your region.",
+      "suggestion": "Use a provider or region endpoint supported in your location."
+    },
+    {
+      "id": "auth-scope",
+      "statuses": [403],
+      "codes": ["insufficient_scope", "permission_error", "api_key_scope"],
+      "messagePatterns": ["insufficient scope", "missing permission", "key does not have permission"],
+      "category": "auth_scope",
+      "message": "Your API key lacks the required permission scope for this action.",
+      "suggestion": "Update your API key permissions in the provider dashboard."
+    },
+    {
+      "id": "model-degraded",
+      "statuses": [400, 503],
+      "messagePatterns": ["degraded", "function is degraded", "cannot be invoked"],
+      "category": "model_degraded",
+      "message": "This model is currently degraded on the provider's servers.",
+      "suggestion": "Try again later or switch to another model."
+    },
+    {
+      "id": "nvidia-account-404",
+      "provider": "nvidia",
+      "statuses": [404],
+      "messagePatterns": ["not found for account", "function '"],
+      "category": "model_not_enabled",
+      "message": "This model is not enabled for your NVIDIA account.",
+      "suggestion": "Run Verify access or pick a model enabled on your account."
+    },
+    {
+      "id": "model-not-enabled",
+      "statuses": [403, 404],
+      "messagePatterns": ["not found for account", "not enabled for your account", "does not have access to the model", "not deployed"],
+      "category": "model_not_enabled",
+      "message": "This model is not enabled for your account.",
+      "suggestion": "Pick another model or check model access in your provider dashboard."
+    },
+    {
+      "id": "model-not-found",
+      "statuses": [404],
+      "codes": ["model_not_found"],
+      "messagePatterns": ["model not found", "does not exist", "no such model"],
+      "category": "model_not_found",
+      "message": "The requested model was not found on this provider.",
+      "suggestion": "Pick another model from the fetched list or check the model ID."
+    },
+    {
+      "id": "context-too-long",
+      "statuses": [400, 413],
+      "codes": ["context_length_exceeded", "max_tokens_exceeded"],
+      "messagePatterns": ["maximum context length", "context length", "too many tokens", "prompt is too long"],
+      "category": "context_too_long",
+      "message": "The prompt exceeds this model's context window.",
+      "suggestion": "Start a new chat or switch to a model with a larger context window."
+    },
+    {
+      "id": "content-filtered",
+      "statuses": [400],
+      "codes": ["content_filter", "moderation_blocked"],
+      "messagePatterns": ["content filter", "safety system", "blocked by moderation"],
+      "category": "content_filtered",
+      "message": "The request was blocked by the provider's content filter.",
+      "suggestion": "Rephrase the prompt or try another model."
+    },
+    {
+      "id": "rate-limited",
+      "statuses": [429],
+      "codes": ["rate_limit_exceeded", "resource_exhausted"],
+      "messagePatterns": ["rate limit", "too many requests", "requests per minute", "tokens per minute", "tpm", "rpm", "quota metric"],
+      "category": "rate_limited",
+      "message": "Rate limit reached for this provider.",
+      "suggestion": "Wait briefly and retry, or switch to a fallback model."
+    },
+    {
+      "id": "provider-down",
+      "statuses": [500, 502, 503, 504],
+      "types": ["server_error", "overloaded_error"],
+      "category": "provider_down",
+      "message": "The provider returned a temporary server error.",
+      "suggestion": "Wait a moment and retry, or switch to another provider."
+    },
+    {
+      "id": "bad-request-400",
+      "statuses": [400, 422],
+      "category": "bad_request",
+      "message": "The provider rejected the request parameters.",
+      "suggestion": "Check the selected model ID and any custom headers."
+    }
+  ]
+}

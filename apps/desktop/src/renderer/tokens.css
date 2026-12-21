@@ -1,0 +1,116 @@
+/* Omni-Code Design Tokens
+ * Near-black green-tinted backgrounds, deep green-black surfaces, hairline green-tinted borders,
+ * emerald accent, 12px rounded cards. Muted text tuned for WCAG AA (>= 4.5:1) on dark surfaces.
+ */
+
+:root {
+  /* Palette (Emerald Dark default) */
+  --bg: #070b09;
+  --bg-elevated: #0a100d;
+  --surface-1: #0c1310;
+  --surface-2: #111b16;
+  --surface-3: #16231d;
+  --border: #1d2f27;
+  --border-strong: #2b473a;
+  --text: #f3f7f5;
+  --text-muted: #9eb3a8;
+  --text-subtle: #82998d;
+
+  --accent: #10b981;
+  --accent-bright: #34d399;
+  --accent-dim: #0d3528;
+  --danger: #f87171;
+  --danger-bg: #2a1414;
+  --warning: #fbbf24;
+  --ok: #34d399;
+
+  /* Effects tokens (Full mode defaults) */
+  --glow-prompt: 0 0 0 1px rgba(16, 185, 129, 0.34), 0 14px 48px rgba(16, 185, 129, 0.16),
+    inset 0 1px 0 rgba(52, 211, 153, 0.12);
+  --glow-button: 0 0 22px rgba(16, 185, 129, 0.38);
+  --glow-accent-dot: 0 0 10px rgba(52, 211, 153, 0.72);
+  --wave-opacity: 1;
+
+  /* Typography */
+  --font-ui: 'Inter', 'Geist', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'Cascadia Code', Consolas, monospace;
+  --font-size-ui: 13px;
+
+  /* Density */
+  --pad-card: 16px;
+  --pad-item-y: 7px;
+
+  /* Geometry */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+
+  --topbar-h: 50px;
+  --left-w: 256px;
+
+  /* Motion — transform and opacity only */
+  --dur-fast: 140ms;
+  --dur-panel: 180ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Alternate Themes */
+[data-theme='calm-dark'] {
+  --bg: #0c0f0e;
+  --bg-elevated: #101413;
+  --surface-1: #141917;
+  --surface-2: #1a211e;
+  --surface-3: #222b27;
+  --border: #26312d;
+  --border-strong: #35453f;
+}
+
+[data-theme='high-contrast'] {
+  --bg: #000000;
+  --bg-elevated: #050806;
+  --surface-1: #0a0f0c;
+  --surface-2: #111a15;
+  --surface-3: #18261e;
+  --border: #3d6352;
+  --border-strong: #5c9178;
+  --text: #ffffff;
+  --text-muted: #c8dcd2;
+  --text-subtle: #a4bfb2;
+}
+
+/* Density */
+[data-density='compact'] {
+  --pad-card: 12px;
+  --pad-item-y: 5px;
+}
+
+/* Calm mode: flat surfaces, zero glow, no wave or mascot animation */
+[data-effects='calm'] {
+  --glow-prompt: none;
+  --glow-button: none;
+  --glow-accent-dot: none;
+  --wave-opacity: 0;
+}
+
+[data-effects='calm'] *,
+[data-reduced-motion='on'] * {
+  animation-duration: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0ms !important;
+}
+
+[data-reduced-motion='on'] {
+  --wave-opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reduced-motion='system'] {
+    --wave-opacity: 0;
+  }
+  [data-reduced-motion='system'] * {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+  }
+}

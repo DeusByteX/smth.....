@@ -1,0 +1,1820 @@
+{
+  "generatedAt": "2026-12-21T11:36:04.734Z",
+  "summary": {
+    "settings": 21,
+    "ipcChannels": 59,
+    "tools": 9,
+    "providers": 50,
+    "routes": 5
+  },
+  "settings": [
+    {
+      "item": "general.profileName",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/step2.spec.ts"
+      ]
+    },
+    {
+      "item": "general.startupBehavior",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts"
+      ]
+    },
+    {
+      "item": "general.defaultLayout",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts (schema/defaults)"
+      ]
+    },
+    {
+      "item": "general.recentProjectsLimit",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts (schema/defaults)"
+      ]
+    },
+    {
+      "item": "general.confirmOnQuit",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts (schema/defaults)"
+      ]
+    },
+    {
+      "item": "appearance.effectsMode",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/step2.spec.ts"
+      ]
+    },
+    {
+      "item": "appearance.theme",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts"
+      ]
+    },
+    {
+      "item": "appearance.accentColor",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts"
+      ]
+    },
+    {
+      "item": "appearance.uiFontSize",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts"
+      ]
+    },
+    {
+      "item": "appearance.uiDensity",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts (schema/defaults)"
+      ]
+    },
+    {
+      "item": "appearance.reducedMotion",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts (schema/defaults)"
+      ]
+    },
+    {
+      "item": "agent.maxSteps",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts"
+      ]
+    },
+    {
+      "item": "agent.streaming",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts (schema/defaults)"
+      ]
+    },
+    {
+      "item": "agent.autoRetry",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts (schema/defaults)"
+      ]
+    },
+    {
+      "item": "agent.autoCreateCheckpoints",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts (schema/defaults)"
+      ]
+    },
+    {
+      "item": "agent.showToolOutputExpanded",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts (schema/defaults)"
+      ]
+    },
+    {
+      "item": "rules.loadAgentsMd",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts"
+      ]
+    },
+    {
+      "item": "rules.agentsMdPath",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts"
+      ]
+    },
+    {
+      "item": "rules.globalInstructions",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts (schema/defaults)"
+      ]
+    },
+    {
+      "item": "permissions.defaultCommandPolicy",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts"
+      ]
+    },
+    {
+      "item": "permissions.writeOutsideWorkspace",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts (schema/defaults)"
+      ]
+    }
+  ],
+  "ipcChannels": [
+    {
+      "item": "app:getInfo",
+      "status": "Partially tested",
+      "tests": [
+        "packages/engine/tests/activityState.test.ts",
+        "packages/engine/tests/chatFixes.test.ts",
+        "packages/engine/tests/watchdog.test.ts",
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/chatReducer.test.ts",
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "apps/desktop/tests/settings.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/robust.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "app:getSystemInfo",
+      "status": "Partially tested",
+      "tests": [
+        "packages/engine/tests/activityState.test.ts",
+        "packages/engine/tests/chatFixes.test.ts",
+        "packages/engine/tests/watchdog.test.ts",
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/chatReducer.test.ts",
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "apps/desktop/tests/settings.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/robust.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "doctor:run",
+      "status": "Partially tested",
+      "tests": [
+        "tests/e2e/robust.spec.ts"
+      ]
+    },
+    {
+      "item": "settings:getState",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/robust.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "settings:setValue",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/robust.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "settings:resetSection",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/robust.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "settings:export",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/robust.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "settings:import",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/robust.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "settings:openFile",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/settings.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/robust.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "window:minimize",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/git.test.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "window:maximize",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/git.test.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "window:isMaximized",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/git.test.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "window:close",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/git.test.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "providers:list",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "providers:checkDuplicate",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "providers:cleanupDuplicates",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "registry:list",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts"
+      ]
+    },
+    {
+      "item": "registry:importPresets",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts"
+      ]
+    },
+    {
+      "item": "registry:checkUrls",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts"
+      ]
+    },
+    {
+      "item": "providers:parseSnippet",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "providers:autoDetect",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "providers:getDefaultId",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "providers:setDefaultId",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "providers:save",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "providers:setEnabled",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "providers:duplicate",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "providers:reorder",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "providers:delete",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "providers:test",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "providers:cancelVerify",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "providers:verifyAccess",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "providers:fetchModels",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "workspace:openDialog",
+      "status": "Partially tested",
+      "tests": [
+        "packages/engine/tests/chatFixes.test.ts",
+        "packages/engine/tests/engine.test.ts",
+        "packages/engine/tests/skills.test.ts",
+        "packages/engine/tests/watchdog.test.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "workspace:getCurrent",
+      "status": "Partially tested",
+      "tests": [
+        "packages/engine/tests/chatFixes.test.ts",
+        "packages/engine/tests/engine.test.ts",
+        "packages/engine/tests/skills.test.ts",
+        "packages/engine/tests/watchdog.test.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "workspace:trust",
+      "status": "Partially tested",
+      "tests": [
+        "packages/engine/tests/chatFixes.test.ts",
+        "packages/engine/tests/engine.test.ts",
+        "packages/engine/tests/skills.test.ts",
+        "packages/engine/tests/watchdog.test.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "workspace:untrust",
+      "status": "Partially tested",
+      "tests": [
+        "packages/engine/tests/chatFixes.test.ts",
+        "packages/engine/tests/engine.test.ts",
+        "packages/engine/tests/skills.test.ts",
+        "packages/engine/tests/watchdog.test.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "processes:list",
+      "status": "Not tested",
+      "tests": []
+    },
+    {
+      "item": "processes:stop",
+      "status": "Not tested",
+      "tests": []
+    },
+    {
+      "item": "processes:openExternal",
+      "status": "Not tested",
+      "tests": []
+    },
+    {
+      "item": "projects:list",
+      "status": "Partially tested",
+      "tests": [
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "projects:select",
+      "status": "Partially tested",
+      "tests": [
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "projects:remove",
+      "status": "Partially tested",
+      "tests": [
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "git:getBranches",
+      "status": "Partially tested",
+      "tests": [
+        "packages/engine/tests/gitWorktree.test.ts",
+        "packages/engine/tests/sessions.test.ts",
+        "apps/desktop/tests/git.test.ts"
+      ]
+    },
+    {
+      "item": "git:switchBranch",
+      "status": "Partially tested",
+      "tests": [
+        "packages/engine/tests/gitWorktree.test.ts",
+        "packages/engine/tests/sessions.test.ts",
+        "apps/desktop/tests/git.test.ts"
+      ]
+    },
+    {
+      "item": "files:pickAttachments",
+      "status": "Partially tested",
+      "tests": [
+        "packages/engine/tests/activityState.test.ts",
+        "packages/engine/tests/adapters.test.ts",
+        "packages/engine/tests/chatFixes.test.ts",
+        "packages/engine/tests/skills.test.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "chat:listSessions",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/chatReducer.test.ts",
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/modelsHub.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "apps/desktop/tests/robustness.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "chat:getMessages",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/chatReducer.test.ts",
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/modelsHub.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "apps/desktop/tests/robustness.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "chat:createSession",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/chatReducer.test.ts",
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/modelsHub.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "apps/desktop/tests/robustness.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "chat:renameSession",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/chatReducer.test.ts",
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/modelsHub.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "apps/desktop/tests/robustness.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "chat:deleteSession",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/chatReducer.test.ts",
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/modelsHub.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "apps/desktop/tests/robustness.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "skills:list",
+      "status": "Partially tested",
+      "tests": [
+        "packages/engine/tests/skills.test.ts",
+        "tests/e2e/skills-loader-security.spec.ts"
+      ]
+    },
+    {
+      "item": "skills:reload",
+      "status": "Partially tested",
+      "tests": [
+        "packages/engine/tests/skills.test.ts",
+        "tests/e2e/skills-loader-security.spec.ts"
+      ]
+    },
+    {
+      "item": "skills:trustAndEnable",
+      "status": "Partially tested",
+      "tests": [
+        "packages/engine/tests/skills.test.ts",
+        "tests/e2e/skills-loader-security.spec.ts"
+      ]
+    },
+    {
+      "item": "skills:setEnabled",
+      "status": "Partially tested",
+      "tests": [
+        "packages/engine/tests/skills.test.ts",
+        "tests/e2e/skills-loader-security.spec.ts"
+      ]
+    },
+    {
+      "item": "files:revealInFolder",
+      "status": "Partially tested",
+      "tests": [
+        "packages/engine/tests/activityState.test.ts",
+        "packages/engine/tests/adapters.test.ts",
+        "packages/engine/tests/chatFixes.test.ts",
+        "packages/engine/tests/skills.test.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "chat:cancel",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/chatReducer.test.ts",
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/modelsHub.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "apps/desktop/tests/robustness.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "chat:resolveWorkspaceAction",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/chatReducer.test.ts",
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/modelsHub.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "apps/desktop/tests/robustness.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "chat:resolveTrustAction",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/chatReducer.test.ts",
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/modelsHub.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "apps/desktop/tests/robustness.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "chat:runTurn",
+      "status": "Partially tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/chatReducer.test.ts",
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/modelsHub.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "apps/desktop/tests/robustness.test.ts",
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "item": "read_file",
+      "status": "Tested",
+      "tests": [
+        "packages/engine/tests/activityState.test.ts",
+        "packages/engine/tests/adapters.test.ts",
+        "packages/engine/tests/chatFixes.test.ts",
+        "packages/engine/tests/engine.test.ts",
+        "packages/engine/tests/skills.test.ts"
+      ]
+    },
+    {
+      "item": "write_file",
+      "status": "Tested",
+      "tests": [
+        "packages/engine/tests/chatFixes.test.ts",
+        "packages/engine/tests/engine.test.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "edit_file",
+      "status": "Tested",
+      "tests": [
+        "packages/engine/tests/chatFixes.test.ts",
+        "packages/engine/tests/engine.test.ts"
+      ]
+    },
+    {
+      "item": "list_files",
+      "status": "Tested",
+      "tests": [
+        "packages/engine/tests/adapters.test.ts",
+        "packages/engine/tests/chatFixes.test.ts"
+      ]
+    },
+    {
+      "item": "search_files",
+      "status": "Tested",
+      "tests": [
+        "packages/engine/tests/chatFixes.test.ts"
+      ]
+    },
+    {
+      "item": "run_command",
+      "status": "Tested",
+      "tests": [
+        "packages/engine/tests/chatFixes.test.ts",
+        "packages/engine/tests/skills.test.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "update_plan",
+      "status": "Tested",
+      "tests": [
+        "packages/engine/tests/activityState.test.ts",
+        "packages/engine/tests/chatFixes.test.ts"
+      ]
+    },
+    {
+      "item": "serve_folder",
+      "status": "Tested",
+      "tests": [
+        "tests/e2e/trust-serve.spec.ts"
+      ]
+    },
+    {
+      "item": "use_skill",
+      "status": "Tested",
+      "tests": [
+        "packages/engine/tests/skills.test.ts"
+      ]
+    }
+  ],
+  "providers": [
+    {
+      "item": "openai",
+      "status": "Tested",
+      "tests": [
+        "packages/engine/tests/adapters.test.ts",
+        "packages/engine/tests/chatFixes.test.ts",
+        "packages/engine/tests/watchdog.test.ts",
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/modelsHub.test.ts",
+        "apps/desktop/tests/providerBugs.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/settings.test.ts",
+        "tests/e2e/nvidia-fix.spec.ts"
+      ]
+    },
+    {
+      "item": "anthropic",
+      "status": "Tested",
+      "tests": [
+        "packages/engine/tests/adapters.test.ts",
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/liveProvider.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts"
+      ]
+    },
+    {
+      "item": "gemini",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts"
+      ]
+    },
+    {
+      "item": "vertex",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "azure-openai",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "bedrock",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "openrouter",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/errorClassifier.test.ts"
+      ]
+    },
+    {
+      "item": "nvidia",
+      "status": "Tested",
+      "tests": [
+        "packages/engine/tests/chatFixes.test.ts",
+        "packages/engine/tests/watchdog.test.ts",
+        "apps/desktop/tests/errorClassifier.test.ts",
+        "apps/desktop/tests/modelsHub.test.ts",
+        "apps/desktop/tests/providerAccess.test.ts",
+        "apps/desktop/tests/providerDiagnosis.test.ts",
+        "apps/desktop/tests/providerFix2.test.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "groq",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/providerDiagnosis.test.ts"
+      ]
+    },
+    {
+      "item": "together",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "fireworks",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "deepseek",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/modelsHub.test.ts",
+        "tests/e2e/models-hub.spec.ts"
+      ]
+    },
+    {
+      "item": "mistral",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/providerFix2.test.ts"
+      ]
+    },
+    {
+      "item": "codestral",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "cohere",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "perplexity",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "xai",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "cerebras",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "sambanova",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "huggingface",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "github-models",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "deepinfra",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "hyperbolic",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "novita",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "siliconflow",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "nebius",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "moonshot",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "qwen-intl",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "qwen-cn",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "zhipu",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "minimax",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "baichuan",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "stepfun",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "01ai",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "cloudflare-workers-ai",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "vercel-ai-gateway",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "portkey",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "helicone",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "litellm",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "ollama",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/modelsHub.test.ts",
+        "apps/desktop/tests/robustness.test.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/step2.spec.ts"
+      ]
+    },
+    {
+      "item": "lmstudio",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/autoDetect.test.ts",
+        "apps/desktop/tests/robustness.test.ts"
+      ]
+    },
+    {
+      "item": "llamacpp",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/robustness.test.ts"
+      ]
+    },
+    {
+      "item": "vllm",
+      "status": "Tested",
+      "tests": [
+        "apps/desktop/tests/robustness.test.ts"
+      ]
+    },
+    {
+      "item": "jan",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "localai",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "text-generation-webui",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "koboldcpp",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "custom-openai",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "custom-anthropic",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    },
+    {
+      "item": "custom-gemini",
+      "status": "Partially tested",
+      "tests": [
+        "scripts/verify-presets.mjs",
+        "tests/e2e/providers.spec.ts"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "item": "chat",
+      "status": "Tested",
+      "tests": [
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts"
+      ]
+    },
+    {
+      "item": "home",
+      "status": "Tested",
+      "tests": [
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    },
+    {
+      "item": "models",
+      "status": "Tested",
+      "tests": [
+        "tests/e2e/models-hub.spec.ts"
+      ]
+    },
+    {
+      "item": "projects",
+      "status": "Tested",
+      "tests": [
+        "tests/e2e/step2.spec.ts"
+      ]
+    },
+    {
+      "item": "settings",
+      "status": "Tested",
+      "tests": [
+        "tests/e2e/chat-send.spec.ts",
+        "tests/e2e/chat2-fixes.spec.ts",
+        "tests/e2e/models-hub.spec.ts",
+        "tests/e2e/nvidia-fix.spec.ts",
+        "tests/e2e/provider-access.spec.ts",
+        "tests/e2e/provider-bugs.spec.ts",
+        "tests/e2e/provider-fix2.spec.ts",
+        "tests/e2e/providers.spec.ts",
+        "tests/e2e/qa-sweep.spec.ts",
+        "tests/e2e/robust.spec.ts",
+        "tests/e2e/settings.spec.ts",
+        "tests/e2e/skills-loader-security.spec.ts",
+        "tests/e2e/step2.spec.ts",
+        "tests/e2e/trust-serve.spec.ts",
+        "tests/e2e/watchdog.spec.ts"
+      ]
+    }
+  ]
+}
