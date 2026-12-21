@@ -115,9 +115,19 @@ export type EngineEvent =
       kind: 'serve' | 'command';
       label: string;
       url?: string;
+      port?: number;
+      pid?: number;
+      startedAt?: number;
       cwd: string;
+      logTail?: string;
     }
-  | { type: 'process:stopped'; processId: string }
+  | {
+      type: 'process:stopped';
+      processId: string;
+      status?: 'stopped' | 'failed';
+      exitCode?: number | null;
+      reason?: string;
+    }
   | {
       type: 'model:failover';
       turnId: string;
@@ -137,6 +147,7 @@ export type EngineEvent =
       durationMs: number;
       firstTokenMs?: number;
       steps: number;
+      toolCallsCount?: number;
     };
 
 export interface RunTurnRequest {
@@ -145,6 +156,7 @@ export interface RunTurnRequest {
   providerId: string;
   clientMessageId?: string;
   isRetry?: boolean;
+  toolChoice?: 'auto' | 'required';
 }
 
 export interface WorkspaceInfo {

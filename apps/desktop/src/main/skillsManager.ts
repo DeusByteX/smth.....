@@ -1,18 +1,37 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  analyzeHermesCompatibility,
   buildSkillsPromptSection,
+  exportSkillToZip,
+  importSkillFromLocalOrUrl,
   loadSkillsFromRoots,
+  parseSkillMarkdown,
+  type HermesCompatibilityReport,
   type LoadSkillsResult,
   type SkillRecord,
+  type SkillSecurityFlag,
 } from '@omni/engine';
+
+interface SkillUsageEntry {
+  usageCount: number;
+  lastUsedAt?: number;
+}
 
 interface PersistedSkillsState {
   trustedDirs: string[];
   disabledNames: string[];
+  usage: Record<string, SkillUsageEntry>;
 }
 
-export interface SkillsSnapshot extends LoadSkillsResult {
+export interface EnrichedSkillRecord extends SkillRecord {
+  usageCount: number;
+  lastUsedAt?: number;
+  compatibility: HermesCompatibilityReport;
+}
+
+export interface SkillsSnapshot extends Omit<LoadSkillsResult, 'skills'> {
+  skills: EnrichedSkillRecord[];
   promptWarning?: string;
   promptTokens: number;
 }
@@ -22,7 +41,7 @@ export class SkillsManager {
   private readonly builtinDir?: string;
   private readonly stateFilePath: string;
   private projectDir?: string;
-  private state: PersistedSkillsState = { trustedDirs: [], disabledNames: [] };
+  private state: PersistedSkillsState = { trustedDirs: [], disabledNames: [], usage: {} };
   private snapshot: SkillsSnapshot = { skills: [], errors: [], promptTokens: 0 };
   private watchers: fs.FSWatcher[] = [];
   private debounceTimer: NodeJS.Timeout | null = null;
@@ -53,10 +72,11 @@ export class SkillsManager {
         this.state = {
           trustedDirs: Array.isArray(parsed.trustedDirs) ? parsed.trustedDirs.filter((s) => typeof s === 'string') : [],
           disabledNames: Array.isArray(parsed.disabledNames) ? parsed.disabledNames.filter((s) => typeof s === 'string') : [],
+          usage: parsed.usage && typeof parsed.usage === 'object' ? parsed.usage : {},
         };
       }
     } catch {
-      this.state = { trustedDirs: [], disabledNames: [] };
+      this.state = { trustedDirs: [], disabledNames: [], usage: {} };
     }
   }
 
@@ -84,8 +104,18 @@ export class SkillsManager {
       }
     );
     const promptSection = buildSkillsPromptSection(loaded.skills);
+    const enriched: EnrichedSkillRecord[] = loaded.skills.map((s) => {
+      const u = this.state.usage[s.name] ?? { usageCount: 0 };
+      return {
+        ...s,
+        usageCount: u.usageCount,
+        lastUsedAt: u.lastUsedAt,
+        compatibility: analyzeHermesCompatibility(s),
+      };
+    });
     this.snapshot = {
-      ...loaded,
+      skills: enriched,
+      errors: loaded.errors,
       promptWarning: promptSection.warning,
       promptTokens: promptSection.tokensUsed,
     };
@@ -96,8 +126,17 @@ export class SkillsManager {
     return this.snapshot;
   }
 
-  getSkillByName(name: string): SkillRecord | undefined {
+  getSkillByName(name: string): EnrichedSkillRecord | undefined {
     return this.snapshot.skills.find((s) => s.active && s.name === name);
+  }
+
+  recordUsage(name: string): void {
+    const prev = this.state.usage[name] ?? { usageCount: 0 };
+    this.state.usage[name] = {
+      usageCount: prev.usageCount + 1,
+      lastUsedAt: Date.now(),
+    };
+    this.savePersistedState();
   }
 
   trustAndEnable(dirPath: string, name?: string): SkillsSnapshot {
@@ -126,13 +165,61 @@ export class SkillsManager {
     return snap;
   }
 
+  async importSkill(source: string): Promise<{
+    snapshot: SkillsSnapshot;
+    skillName: string;
+    destDir: string;
+    compatibility: HermesCompatibilityReport;
+    securityFlags: SkillSecurityFlag[];
+  }> {
+    const res = await importSkillFromLocalOrUrl(source, this.userDir);
+    const snapshot = this.reload();
+    this.onChange?.(snapshot);
+    return { snapshot, ...res };
+  }
+
+  createOrSaveSkill(rawMarkdown: string, target: 'user' | 'project' = 'user'): SkillsSnapshot {
+    const parsed = parseSkillMarkdown(rawMarkdown, 'SKILL.md');
+    if (!parsed.ok) {
+      throw new Error(parsed.error);
+    }
+    const baseDir = target === 'project' && this.projectDir ? this.projectDir : this.userDir;
+    const destDir = path.join(baseDir, parsed.frontmatter.name);
+    fs.mkdirSync(destDir, { recursive: true });
+    fs.writeFileSync(path.join(destDir, 'SKILL.md'), rawMarkdown, 'utf8');
+    // Skills authored directly by the user in-app are trusted by default
+    return this.trustAndEnable(destDir, parsed.frontmatter.name);
+  }
+
+  duplicateSkill(sourceName: string, newName: string): SkillsSnapshot {
+    const found = this.getSkillByName(sourceName);
+    if (!found) throw new Error(`Skill "${sourceName}" not found.`);
+    const cleanNew = newName.trim().replace(/[^a-zA-Z0-9_-]/g, '-');
+    if (!cleanNew) throw new Error('New skill name is required.');
+    const updatedMd = found.rawMarkdown.replace(/^(name:\s*).+$/m, `$1${cleanNew}`);
+    return this.createOrSaveSkill(updatedMd, 'user');
+  }
+
+  deleteSkill(dirPath: string): SkillsSnapshot {
+    const resolved = path.resolve(dirPath);
+    if (this.builtinDir && resolved.startsWith(path.resolve(this.builtinDir))) {
+      throw new Error('Built-in skills cannot be deleted.');
+    }
+    fs.rmSync(resolved, { recursive: true, force: true });
+    this.state.trustedDirs = this.state.trustedDirs.filter((d) => path.resolve(d) !== resolved);
+    this.savePersistedState();
+    const snap = this.reload();
+    this.onChange?.(snap);
+    return snap;
+  }
+
+  exportZip(dirPath: string, outZipPath: string): void {
+    exportSkillToZip(dirPath, outZipPath);
+  }
+
   private resetWatchers(): void {
     for (const w of this.watchers) {
-      try {
-        w.close();
-      } catch {
-        // ignore
-      }
+      try { w.close(); } catch { /* ignore */ }
     }
     this.watchers = [];
 
@@ -148,7 +235,7 @@ export class SkillsManager {
         });
         this.watchers.push(watcher);
       } catch {
-        // ignore watch errors on unsupported FS
+        // ignore watch errors
       }
     }
   }
@@ -156,11 +243,7 @@ export class SkillsManager {
   dispose(): void {
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
     for (const w of this.watchers) {
-      try {
-        w.close();
-      } catch {
-        // ignore
-      }
+      try { w.close(); } catch { /* ignore */ }
     }
     this.watchers = [];
   }

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   Check,
+  Code2,
   FolderOpen,
   Home,
   Layers,
@@ -15,7 +16,7 @@ import {
 } from 'lucide-react';
 import type { SessionSummary } from '@omni/engine';
 
-export type ActiveRoute = 'home' | 'chat' | 'projects' | 'models' | 'settings';
+export type ActiveRoute = 'home' | 'chat' | 'editor' | 'projects' | 'models' | 'settings';
 
 interface LeftSidebarProps {
   route: ActiveRoute;
@@ -101,6 +102,15 @@ export function LeftSidebar(props: LeftSidebarProps) {
           >
             <FolderOpen size={15} />
             <span>Projects</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-item ${props.route === 'editor' ? 'active' : ''}`}
+            onClick={() => props.onNavigate('editor')}
+            data-testid="nav-editor"
+          >
+            <Code2 size={15} />
+            <span>Editor</span>
           </button>
           <button
             type="button"

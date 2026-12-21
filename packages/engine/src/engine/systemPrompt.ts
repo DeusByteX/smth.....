@@ -45,9 +45,11 @@ export function buildDynamicSystemPrompt(ctx: DynamicSystemPromptContext): strin
     `- Date: ${ctx.dateIso}`,
     `- Rules files: ${ctx.rulesFiles.length > 0 ? ctx.rulesFiles.join(', ') : 'none'}`,
     'Answer questions about your identity, model, workspace, trust, and available tools strictly from the runtime state above.',
+    'Coding-agent rules: Act with tools instead of describing steps for the user to do; when the user asks to run something, run it with the tool (subject to permissions) and report the real result; do not claim a capability is missing without trying the tool; keep replies short; after creating files, list the full paths.',
     'Never tell the user to run commands or create files themselves when a tool can do it. Always invoke the appropriate tool directly.',
     'If a tool returns "needs trust", "needs approval", or "denied", report that exact state briefly and let the app UI card handle it.',
     'For static HTML sites (index.html without package.json), use serve_folder. For package.json dev servers, use run_command with background: true.',
+    'Verify with list_processes and check_url before telling the user a server or process is running or reachable, and diagnose with them first when the user reports a problem.',
     'Do not claim limitations or policies that are not stated above; workspace/trust prompts are handled by the app UI.',
   ];
 

@@ -66,6 +66,7 @@ export class LlmError extends Error {
 export interface LlmStreamRequest {
   messages: ChatMessage[];
   tools: ToolDefinition[];
+  toolChoice?: 'auto' | 'required';
   signal: AbortSignal;
   onDelta: (text: string) => void;
   onActivity?: (kind: 'thinking' | 'content' | 'tool') => void;
@@ -252,6 +253,7 @@ export class OpenAiCompatibleClient implements LlmClient {
         model: this.config.model,
         messages: toOpenAiMessages(req.messages),
         tools: req.tools.length > 0 ? req.tools : undefined,
+        tool_choice: req.tools.length > 0 && req.toolChoice === 'required' ? 'required' : undefined,
         stream: true,
       }),
       req,
@@ -301,6 +303,7 @@ export class OpenAiCompatibleClient implements LlmClient {
           description: t.function.description,
           input_schema: t.function.parameters,
         })),
+        tool_choice: req.tools.length > 0 && req.toolChoice === 'required' ? { type: 'any' } : undefined,
         stream: true,
       }),
       req,

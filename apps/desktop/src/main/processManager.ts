@@ -10,14 +10,21 @@ export interface ActiveProcessInfo {
   label: string;
   cwd: string;
   url?: string;
+  port?: number;
+  pid?: number;
   startedAt: number;
   running: boolean;
+  status: 'running' | 'stopped' | 'failed';
+  exitCode?: number | null;
+  exitReason?: string;
+  logTail: string;
 }
 
 interface InternalProcessEntry extends ActiveProcessInfo {
   server?: http.Server;
   child?: ChildProcess;
-  outputTail: string;
+  relativePath?: string;
+  command?: string;
 }
 
 const MIME_TYPES: Record<string, string> = {
@@ -36,18 +43,32 @@ const MIME_TYPES: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-const LOCAL_URL_RE = /https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0):\d+(?:\/[^\s"'<>]*)?/i;
+const LOCAL_URL_RE = /https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0):(\d+)(?:\/[^\s"'<>]*)?/i;
 
 export class ActiveProcessManager {
   private readonly entries = new Map<string, InternalProcessEntry>();
-  private readonly onStopped?: (processId: string) => void;
+  private readonly onStopped?: (info: {
+    processId: string;
+    status: 'stopped' | 'failed';
+    exitCode?: number | null;
+    reason?: string;
+  }) => void;
 
-  constructor(options?: { onStopped?: (processId: string) => void }) {
+  constructor(options?: {
+    onStopped?: (info: {
+      processId: string;
+      status: 'stopped' | 'failed';
+      exitCode?: number | null;
+      reason?: string;
+    }) => void;
+  }) {
     this.onStopped = options?.onStopped;
   }
 
   list(): ActiveProcessInfo[] {
-    return Array.from(this.entries.values()).map(({ server: _s, child: _c, outputTail: _o, ...info }) => info);
+    return Array.from(this.entries.values()).map(
+      ({ server: _s, child: _c, relativePath: _r, command: _cmd, ...info }) => info
+    );
   }
 
   async startStaticServer(workspaceRoot: string, relativePath = '.'): Promise<ActiveProcessInfo> {
@@ -97,19 +118,33 @@ export class ActiveProcessManager {
       kind: 'serve',
       label: `Static server (${relativePath})`,
       cwd: rootDir,
+      relativePath,
       url,
+      port: addr.port,
+      pid: process.pid,
       startedAt: Date.now(),
       running: true,
+      status: 'running',
       server,
-      outputTail: `Serving ${rootDir} at ${url}`,
+      logTail: `Serving ${rootDir} at ${url}`,
     };
     this.entries.set(id, entry);
     server.on('close', () => {
-      entry.running = false;
-      this.onStopped?.(id);
+      if (entry.running) {
+        entry.running = false;
+        entry.status = 'stopped';
+        entry.exitCode = 0;
+        entry.exitReason = 'Server closed';
+        this.onStopped?.({
+          processId: id,
+          status: 'stopped',
+          exitCode: 0,
+          reason: entry.exitReason,
+        });
+      }
     });
 
-    const { server: _s, child: _c, outputTail: _o, ...info } = entry;
+    const { server: _s, child: _c, relativePath: _r, command: _cmd, ...info } = entry;
     return info;
   }
 
@@ -126,33 +161,46 @@ export class ActiveProcessManager {
     const entry: InternalProcessEntry = {
       id,
       kind: 'command',
-      label: command.slice(0, 60),
+      label: command.slice(0, 80),
+      command,
       cwd,
+      pid: child.pid,
       startedAt: Date.now(),
       running: true,
+      status: 'running',
       child,
-      outputTail: '',
+      logTail: '',
     };
     this.entries.set(id, entry);
 
     const capture = (chunk: Buffer) => {
       const text = chunk.toString('utf8');
-      entry.outputTail = (entry.outputTail + text).slice(-8000);
+      entry.logTail = (entry.logTail + text).slice(-8000);
       if (!entry.url) {
-        const match = entry.outputTail.match(LOCAL_URL_RE);
+        const match = entry.logTail.match(LOCAL_URL_RE);
         if (match) {
           entry.url = match[0].replace('0.0.0.0', '127.0.0.1');
+          entry.port = Number(match[1]);
         }
       }
     };
     child.stdout.on('data', capture);
     child.stderr.on('data', capture);
-    child.on('close', () => {
-      entry.running = false;
-      this.onStopped?.(id);
+    child.on('close', (code) => {
+      if (entry.running) {
+        entry.running = false;
+        entry.exitCode = code;
+        entry.status = code === 0 || code === null ? 'stopped' : 'failed';
+        entry.exitReason = code === 0 || code === null ? 'Process exited' : `Exited with code ${code}`;
+        this.onStopped?.({
+          processId: id,
+          status: entry.status,
+          exitCode: code,
+          reason: entry.exitReason,
+        });
+      }
     });
 
-    // Wait briefly (up to 1500ms) for a dev server URL to appear in output
     await new Promise<void>((resolve) => {
       const start = Date.now();
       const poll = setInterval(() => {
@@ -163,14 +211,17 @@ export class ActiveProcessManager {
       }, 100);
     });
 
-    const { server: _s, child: _c, outputTail, ...info } = entry;
-    return { info, output: outputTail || `Started background process ${id}` };
+    const { server: _s, child: _c, relativePath: _r, command: _cmd, ...info } = entry;
+    return { info, output: entry.logTail || `Started background process ${id}` };
   }
 
   async stop(processId: string): Promise<boolean> {
     const entry = this.entries.get(processId);
     if (!entry) return false;
     entry.running = false;
+    entry.status = 'stopped';
+    entry.exitCode = 0;
+    entry.exitReason = 'Stopped by user';
     if (entry.server) {
       entry.server.closeAllConnections?.();
       await new Promise<void>((resolve) => entry.server!.close(() => resolve()));
@@ -178,14 +229,31 @@ export class ActiveProcessManager {
     if (entry.child && !entry.child.killed) {
       entry.child.kill();
     }
-    this.onStopped?.(processId);
+    this.onStopped?.({
+      processId,
+      status: 'stopped',
+      exitCode: 0,
+      reason: 'Stopped by user',
+    });
     return true;
   }
 
+  async restart(processId: string): Promise<ActiveProcessInfo | null> {
+    const entry = this.entries.get(processId);
+    if (!entry) return null;
+    await this.stop(processId);
+    if (entry.kind === 'serve') {
+      return await this.startStaticServer(entry.cwd, '.');
+    }
+    if (entry.command) {
+      const res = await this.startBackgroundCommand(entry.command, entry.cwd);
+      return res.info;
+    }
+    return null;
+  }
+
   stopAll(): void {
-    for (const id of Array.from(this.entries.keys())) {
-      const entry = this.entries.get(id);
-      if (!entry) continue;
+    for (const entry of this.entries.values()) {
       entry.running = false;
       try {
         entry.server?.closeAllConnections?.();

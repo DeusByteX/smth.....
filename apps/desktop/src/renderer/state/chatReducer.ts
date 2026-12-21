@@ -57,6 +57,30 @@ export interface ProcessCardItem {
   url?: string;
   cwd: string;
   running: boolean;
+  status: 'running' | 'stopped' | 'failed';
+  port?: number;
+  pid?: number;
+  startedAt?: number;
+  exitCode?: number | null;
+  exitReason?: string;
+  logTail?: string;
+}
+
+export interface FailoverActiveState {
+  fromModel: string;
+  toModel: string;
+  reason: string;
+  at: number;
+}
+
+export interface SystemNoticeItem {
+  id: string;
+  kind: 'failover' | 'process-exit';
+  text: string;
+  at: number;
+  fromModel?: string;
+  toModel?: string;
+  reason?: string;
 }
 
 export interface ChatUiState {
@@ -75,9 +99,13 @@ export interface ChatUiState {
   filesChanged: ChangedFileItem[];
   usedSkills: Array<{ name: string; source: string; dirPath: string }>;
   processes: ProcessCardItem[];
+  verifiedUrls: string[];
+  failoverActive: FailoverActiveState | null;
   failoverNotices: string[];
+  systemNotices: SystemNoticeItem[];
   turnStartedAt: number | null;
   lastClientMessageId: string;
+  lastTurnMissedTools: boolean;
   seenClientMessageIds: string[];
 }
 
@@ -98,9 +126,13 @@ export function createInitialChatState(sessionId = ''): ChatUiState {
     filesChanged: [],
     usedSkills: [],
     processes: [],
+    verifiedUrls: [],
+    failoverActive: null,
     failoverNotices: [],
+    systemNotices: [],
     turnStartedAt: null,
     lastClientMessageId: '',
+    lastTurnMissedTools: false,
     seenClientMessageIds: [],
   };
 }
@@ -114,7 +146,30 @@ export type ChatAction =
   | { type: 'engineEvent'; event: EngineEvent }
   | { type: 'sendFailure'; prompt: string; message: string }
   | { type: 'watchdogTimeout'; modelLabel: string }
+  | { type: 'resolveFailover'; choice: 'stay' | 'switch-back' }
+  | {
+      type: 'syncProcesses';
+      processes: Array<{
+        id: string;
+        kind: 'serve' | 'command';
+        label: string;
+        url?: string;
+        cwd: string;
+        status: 'running' | 'stopped' | 'failed';
+        port?: number;
+        pid?: number;
+        startedAt: number;
+        exitCode?: number | null;
+        exitReason?: string;
+        logTail?: string;
+      }>;
+    }
   | { type: 'clearError' };
+
+function extractLocalUrls(text: string): string[] {
+  const matches = text.match(/https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?:\/[^\s)"'<>]*)?/gi);
+  return matches ? matches.map((u) => u.replace(/[.,;!?]+$/, '')) : [];
+}
 
 export function chatReducer(state: ChatUiState, action: ChatAction): ChatUiState {
   switch (action.type) {
@@ -122,6 +177,8 @@ export function chatReducer(state: ChatUiState, action: ChatAction): ChatUiState
       return {
         ...createInitialChatState(action.sessionId),
         messages: action.messages,
+        processes: state.processes,
+        verifiedUrls: state.verifiedUrls,
       };
 
     case 'startSend': {
@@ -148,6 +205,7 @@ export function chatReducer(state: ChatUiState, action: ChatAction): ChatUiState
         error: null,
         lastPrompt: action.prompt,
         lastClientMessageId: action.clientMessageId ?? state.lastClientMessageId,
+        lastTurnMissedTools: false,
         turnStartedAt: Date.now(),
         lastEventAt: Date.now(),
         pendingWorkspacePrompt: null,
@@ -203,6 +261,44 @@ export function chatReducer(state: ChatUiState, action: ChatAction): ChatUiState
         },
       };
 
+    case 'resolveFailover': {
+      if (!state.failoverActive) return state;
+      const nextModel =
+        action.choice === 'switch-back' ? state.failoverActive.fromModel : state.failoverActive.toModel;
+      return {
+        ...state,
+        activeModelLabel: nextModel || state.activeModelLabel,
+        failoverActive: null,
+      };
+    }
+
+    case 'syncProcesses': {
+      const mapped: ProcessCardItem[] = action.processes.map((p) => ({
+        processId: p.id,
+        kind: p.kind,
+        label: p.label,
+        url: p.url,
+        cwd: p.cwd,
+        running: p.status === 'running',
+        status: p.status,
+        port: p.port,
+        pid: p.pid,
+        startedAt: p.startedAt,
+        exitCode: p.exitCode,
+        exitReason: p.exitReason,
+        logTail: p.logTail,
+      }));
+      const nextVerified = new Set(state.verifiedUrls);
+      for (const p of mapped) {
+        if (p.url) nextVerified.add(p.url);
+      }
+      return {
+        ...state,
+        processes: mapped,
+        verifiedUrls: Array.from(nextVerified),
+      };
+    }
+
     case 'clearError':
       return { ...state, error: null };
 
@@ -240,19 +336,51 @@ export function chatReducer(state: ChatUiState, action: ChatAction): ChatUiState
           url: ev.url,
           cwd: ev.cwd,
           running: true,
+          status: 'running',
+          port: ev.port,
+          pid: ev.pid,
+          startedAt: ev.startedAt ?? now,
+          logTail: ev.logTail,
         };
+        const nextVerified =
+          ev.url && !state.verifiedUrls.includes(ev.url)
+            ? [...state.verifiedUrls, ev.url]
+            : state.verifiedUrls;
         return {
           ...state,
           processes: [...state.processes.filter((p) => p.processId !== ev.processId), next],
+          verifiedUrls: nextVerified,
           lastEventAt: now,
         };
       }
       if (ev.type === 'process:stopped') {
+        const nextStatus = ev.status ?? 'stopped';
+        const target = state.processes.find((p) => p.processId === ev.processId);
+        const exitDetail =
+          ev.reason ?? (typeof ev.exitCode === 'number' ? `exit code ${ev.exitCode}` : 'stopped');
+        const exitNotice: SystemNoticeItem | null = target
+          ? {
+              id: `proc-exit-${ev.processId}-${now}`,
+              kind: 'process-exit',
+              text: `Process "${target.label}" ${nextStatus} (${exitDetail}).`,
+              at: now,
+              reason: exitDetail,
+            }
+          : null;
         return {
           ...state,
           processes: state.processes.map((p) =>
-            p.processId === ev.processId ? { ...p, running: false } : p
+            p.processId === ev.processId
+              ? {
+                  ...p,
+                  running: false,
+                  status: nextStatus,
+                  exitCode: ev.exitCode,
+                  exitReason: ev.reason,
+                }
+              : p
           ),
+          systemNotices: exitNotice ? [...state.systemNotices, exitNotice] : state.systemNotices,
           lastEventAt: now,
         };
       }
@@ -268,9 +396,15 @@ export function chatReducer(state: ChatUiState, action: ChatAction): ChatUiState
                 },
               ]
             : state.filesChanged;
+        const foundUrls = ev.output ? extractLocalUrls(ev.output) : [];
+        const nextVerified =
+          foundUrls.length > 0
+            ? Array.from(new Set([...state.verifiedUrls, ...foundUrls]))
+            : state.verifiedUrls;
         return {
           ...state,
           filesChanged: nextFiles,
+          verifiedUrls: nextVerified,
           lastEventAt: now,
         };
       }
@@ -309,12 +443,28 @@ export function chatReducer(state: ChatUiState, action: ChatAction): ChatUiState
         };
       }
       if (ev.type === 'model:failover') {
+        const noticeText = `Switched from ${ev.fromModel} to ${ev.toModel}: ${ev.reason}`;
         return {
           ...state,
           activeModelLabel: ev.toModel,
-          failoverNotices: [
-            ...state.failoverNotices,
-            `Switched from ${ev.fromModel} to ${ev.toModel}: ${ev.reason}`,
+          failoverActive: {
+            fromModel: ev.fromModel,
+            toModel: ev.toModel,
+            reason: ev.reason,
+            at: now,
+          },
+          failoverNotices: [...state.failoverNotices, noticeText],
+          systemNotices: [
+            ...state.systemNotices,
+            {
+              id: `failover-${now}-${Math.random().toString(36).slice(2, 6)}`,
+              kind: 'failover',
+              text: noticeText,
+              at: now,
+              fromModel: ev.fromModel,
+              toModel: ev.toModel,
+              reason: ev.reason,
+            },
           ],
           lastEventAt: now,
         };
@@ -340,11 +490,17 @@ export function chatReducer(state: ChatUiState, action: ChatAction): ChatUiState
                 },
               ]
             : state.messages;
+          const isTaskPrompt = /\b(create|build|write|edit|fix|run|serve|refactor|make|add|update|delete|test|install)\b/i.test(
+            state.lastPrompt
+          );
+          const missedTools = isTaskPrompt && (ev.toolCallsCount ?? 0) === 0;
           return {
             ...state,
             messages: nextMessages,
             turnStatus: 'idle',
             streamingText: '',
+            turnStartedAt: null,
+            lastTurnMissedTools: missedTools,
             pendingWorkspacePrompt: null,
             pendingTrustPrompt: null,
             lastEventAt: now,

@@ -2,14 +2,17 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { app, BrowserWindow, dialog, ipcMain, safeStorage, session, shell } from 'electron';
+import { spawn } from 'node:child_process';
 import {
   AgentEngine,
   OpenAiCompatibleClient,
   buildDynamicSystemPrompt,
+  buildSafeCommandEnv,
   buildSkillsPromptSection,
   formatLoadedSkillPrompt,
   parseSlashSkillInvocations,
   redactSecrets,
+  resolveWorkspacePath,
   type EngineEvent,
   type ProviderKind,
   type RunTurnRequest,
@@ -29,6 +32,7 @@ import { mergeRegistry, parseCustomPresetJson, type RegistryPreset } from '../sh
 import { SettingsManager, type SettingsScope, type SettingsSnapshot } from './settingsManager';
 import { ActiveProcessManager } from './processManager';
 import { SkillsManager } from './skillsManager';
+import { TerminalManager } from './terminalManager';
 import { LocalStore } from './storage';
 
 const ALLOWED_PROVIDER_KINDS = new Set<ProviderKind>([
@@ -61,17 +65,42 @@ let store: LocalStore | null = null;
 let settingsManager: SettingsManager | null = null;
 let skillsManager: SkillsManager | null = null;
 let processManager: ActiveProcessManager | null = null;
+let terminalManager: TerminalManager | null = null;
 let activeEngine: AgentEngine | null = null;
 let activeVerifyController: AbortController | null = null;
 const processedClientMessageIds = new Set<string>();
 const pendingWorkspaceResolvers = new Map<string, (res: { action: 'create' | 'open' | 'cancel'; folderName?: string }) => void>();
 const pendingTrustResolvers = new Map<string, (trusted: boolean) => void>();
 
+function getTerminalManager(): TerminalManager {
+  if (!terminalManager) {
+    terminalManager = new TerminalManager({
+      onData: (id, chunk) => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('terminal:data', { id, chunk });
+        }
+      },
+      onExit: (id, code) => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send('terminal:exit', { id, code });
+        }
+      },
+    });
+  }
+  return terminalManager;
+}
+
 function getProcessManager(): ActiveProcessManager {
   if (!processManager) {
     processManager = new ActiveProcessManager({
-      onStopped: (processId) => {
-        sendEngineEvent({ type: 'process:stopped', processId });
+      onStopped: (info) => {
+        sendEngineEvent({
+          type: 'process:stopped',
+          processId: info.processId,
+          status: info.status,
+          exitCode: info.exitCode,
+          reason: info.reason,
+        });
       },
     });
   }
@@ -135,6 +164,8 @@ function buildTurnSystemPrompt(params: {
     'search_files',
     ...(commandPolicy === 'deny' ? [] : ['run_command']),
     'serve_folder',
+    'check_url',
+    'list_processes',
     'update_plan',
     'use_skill',
   ];
@@ -759,10 +790,144 @@ function registerIpcHandlers(): void {
     return getStore().setCurrentWorkspace(rootPath, false);
   });
 
+  ipcMain.handle('workspace:listTree', (_event, rawRel?: unknown) => {
+    const ws = getStore().getCurrentWorkspace();
+    if (!ws) return [];
+    const rel = rawRel ? ensureString(rawRel, 'relPath', 1024) : '.';
+    const target = resolveWorkspacePath(ws.rootPath, rel);
+    return fs
+      .readdirSync(target, { withFileTypes: true })
+      .filter((e) => e.name !== 'node_modules' && e.name !== '.git')
+      .map((e) => ({
+        name: e.name,
+        relativePath: path.relative(ws.rootPath, path.join(target, e.name)).replace(/\\/g, '/'),
+        isDirectory: e.isDirectory(),
+      }))
+      .sort((a, b) => Number(b.isDirectory) - Number(a.isDirectory) || a.name.localeCompare(b.name));
+  });
+
+  ipcMain.handle('workspace:readFile', (_event, rawRel: unknown) => {
+    const ws = getStore().getCurrentWorkspace();
+    if (!ws) throw new Error('No workspace folder is open.');
+    const rel = ensureString(rawRel, 'relPath', 1024);
+    const full = resolveWorkspacePath(ws.rootPath, rel);
+    return { relativePath: rel, content: fs.readFileSync(full, 'utf8') };
+  });
+
+  ipcMain.handle('workspace:writeFile', (_event, raw: unknown) => {
+    const ws = getStore().getCurrentWorkspace();
+    if (!ws) throw new Error('No workspace folder is open.');
+    if (!ws.trusted) throw new Error('Workspace is untrusted.');
+    if (!raw || typeof raw !== 'object') throw new Error('Invalid writeFile payload.');
+    const obj = raw as Record<string, unknown>;
+    const rel = ensureString(obj.relativePath, 'relativePath', 1024);
+    const content = ensureString(obj.content, 'content', 2_000_000);
+    const full = resolveWorkspacePath(ws.rootPath, rel);
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, content, 'utf8');
+    return { ok: true };
+  });
+
+  ipcMain.handle('workspace:searchFiles', async (_event, rawQuery: unknown) => {
+    const ws = getStore().getCurrentWorkspace();
+    if (!ws) return [];
+    const query = ensureString(rawQuery, 'query', 500).trim();
+    if (!query) return [];
+    const rg = process.env.OMNI_RG_PATH;
+    if (!rg || !fs.existsSync(rg)) return [];
+    return await new Promise<Array<{ file: string; line: number; text: string }>>((resolve) => {
+      const proc = spawn(
+        rg,
+        ['--line-number', '--no-heading', '--color', 'never', '--max-count', '50', '--fixed-strings', query, ws.rootPath],
+        { cwd: ws.rootPath, env: buildSafeCommandEnv() }
+      );
+      let out = '';
+      proc.stdout.on('data', (d: Buffer) => { out += d.toString('utf8'); });
+      proc.on('close', () => {
+        const hits: Array<{ file: string; line: number; text: string }> = [];
+        for (const row of out.trim().split(/\r?\n/)) {
+          const m = row.match(/^(.+?):(\d+):(.*)$/);
+          if (m) {
+            hits.push({
+              file: path.relative(ws.rootPath, m[1]).replace(/\\/g, '/'),
+              line: Number(m[2]),
+              text: m[3].trim(),
+            });
+          }
+        }
+        resolve(hits);
+      });
+    });
+  });
+
+  ipcMain.handle('tests:run', async () => {
+    const ws = getStore().getCurrentWorkspace();
+    if (!ws) return { ok: false, command: 'none', output: 'No project open.', durationMs: 0 };
+    if (!ws.trusted) return { ok: false, command: 'none', output: 'Workspace is untrusted.', durationMs: 0 };
+    let cmd = '';
+    if (fs.existsSync(path.join(ws.rootPath, 'package.json'))) cmd = 'npm test';
+    else if (fs.existsSync(path.join(ws.rootPath, 'pyproject.toml')) || fs.existsSync(path.join(ws.rootPath, 'pytest.ini'))) cmd = 'pytest';
+    else if (fs.existsSync(path.join(ws.rootPath, 'go.mod'))) cmd = 'go test ./...';
+    else if (fs.existsSync(path.join(ws.rootPath, 'Cargo.toml'))) cmd = 'cargo test';
+    if (!cmd) return { ok: false, command: 'none', output: 'No test command found in this project.', durationMs: 0 };
+
+    const t0 = Date.now();
+    return await new Promise((resolve) => {
+      const shellBin = process.platform === 'win32' ? 'powershell.exe' : 'sh';
+      const shellArgs = process.platform === 'win32' ? ['-NoProfile', '-Command', cmd] : ['-c', cmd];
+      const proc = spawn(shellBin, shellArgs, { cwd: ws.rootPath, env: buildSafeCommandEnv(), windowsHide: true });
+      let output = '';
+      proc.stdout.on('data', (d: Buffer) => { output += d.toString('utf8'); });
+      proc.stderr.on('data', (d: Buffer) => { output += d.toString('utf8'); });
+      proc.on('close', (code) => {
+        resolve({ ok: code === 0, command: cmd, output: output.slice(-12_000), durationMs: Date.now() - t0 });
+      });
+    });
+  });
+
+  ipcMain.handle('terminal:create', () => {
+    const ws = getStore().getCurrentWorkspace();
+    const cwd = ws?.rootPath ?? os.homedir();
+    return getTerminalManager().create(cwd);
+  });
+
+  ipcMain.handle('terminal:write', (_event, raw: unknown) => {
+    if (!raw || typeof raw !== 'object') throw new Error('Invalid terminal write payload.');
+    const obj = raw as Record<string, unknown>;
+    return getTerminalManager().write(ensureString(obj.id, 'id', 128), ensureString(obj.data, 'data', 16_000));
+  });
+
+  ipcMain.handle('terminal:kill', (_event, id: unknown) => {
+    return getTerminalManager().kill(ensureString(id, 'id', 128));
+  });
+
   ipcMain.handle('processes:list', () => getProcessManager().list());
 
   ipcMain.handle('processes:stop', async (_event, processId: unknown) => {
     return getProcessManager().stop(ensureString(processId, 'processId', 128));
+  });
+
+  ipcMain.handle('processes:restart', async (_event, processId: unknown) => {
+    return getProcessManager().restart(ensureString(processId, 'processId', 128));
+  });
+
+  ipcMain.handle('processes:checkUrl', async (_event, rawUrl: unknown) => {
+    const url = ensureHttpUrl(rawUrl, 'url');
+    const started = Date.now();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    try {
+      const res = await fetch(url, { method: 'GET', signal: controller.signal });
+      return { ok: res.ok, status: res.status, elapsedMs: Date.now() - started };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+        elapsedMs: Date.now() - started,
+      };
+    } finally {
+      clearTimeout(timer);
+    }
   });
 
   ipcMain.handle('processes:openExternal', async (_event, rawUrl: unknown) => {
@@ -873,6 +1038,41 @@ function registerIpcHandlers(): void {
     );
   });
 
+  ipcMain.handle('skills:import', async (_event, source: unknown) => {
+    return await getSkillsManager().importSkill(ensureString(source, 'source', 4096));
+  });
+
+  ipcMain.handle('skills:create', (_event, raw: unknown) => {
+    if (!raw || typeof raw !== 'object') throw new Error('Invalid create skill payload.');
+    const obj = raw as Record<string, unknown>;
+    const target = obj.target === 'project' ? 'project' : 'user';
+    return getSkillsManager().createOrSaveSkill(ensureString(obj.rawMarkdown, 'rawMarkdown', 250_000), target);
+  });
+
+  ipcMain.handle('skills:duplicate', (_event, raw: unknown) => {
+    if (!raw || typeof raw !== 'object') throw new Error('Invalid duplicate skill payload.');
+    const obj = raw as Record<string, unknown>;
+    return getSkillsManager().duplicateSkill(
+      ensureString(obj.sourceName, 'sourceName', 120),
+      ensureString(obj.newName, 'newName', 60)
+    );
+  });
+
+  ipcMain.handle('skills:delete', (_event, dirPath: unknown) => {
+    return getSkillsManager().deleteSkill(ensureString(dirPath, 'dirPath', 4096));
+  });
+
+  ipcMain.handle('skills:exportZip', async (_event, dirPath: unknown) => {
+    const resolved = ensureString(dirPath, 'dirPath', 4096);
+    const win = mainWindow ?? undefined;
+    const res = win
+      ? await dialog.showSaveDialog(win, { defaultPath: `${path.basename(resolved)}.zip`, filters: [{ name: 'Zip', extensions: ['zip'] }] })
+      : await dialog.showSaveDialog({ defaultPath: `${path.basename(resolved)}.zip`, filters: [{ name: 'Zip', extensions: ['zip'] }] });
+    if (res.canceled || !res.filePath) return null;
+    getSkillsManager().exportZip(resolved, res.filePath);
+    return res.filePath;
+  });
+
   ipcMain.handle('files:revealInFolder', (_event, rawPath: unknown) => {
     const target = path.resolve(ensureString(rawPath, 'filePath', 4096));
     if (fs.existsSync(target)) {
@@ -927,6 +1127,7 @@ function registerIpcHandlers(): void {
       providerId: ensureString(obj.providerId, 'providerId', 128),
       clientMessageId,
       isRetry: Boolean(obj.isRetry),
+      toolChoice: obj.toolChoice === 'required' ? 'required' : 'auto',
     };
     if (!req.prompt) throw new Error('Prompt cannot be empty.');
 
@@ -1054,6 +1255,7 @@ function registerIpcHandlers(): void {
     if (slashParsed.kind === 'run') {
       const skillBlocks = slashParsed.invokedSkills.map((s) => {
         allowedSkillDirs.push(s.dirPath);
+        skillsMgr.recordUsage(s.name);
         return formatLoadedSkillPrompt(s, slashParsed.remainingPrompt);
       });
       effectivePrompt = [
@@ -1187,6 +1389,7 @@ function registerIpcHandlers(): void {
         if (!found.trusted || !found.enabled) {
           return { ok: false, output: `Skill "${skillName}" is untrusted or disabled.` };
         }
+        skillsMgr.recordUsage(found.name);
         return { ok: true, output: formatLoadedSkillPrompt(found), skill: found };
       },
       onBeforeWrite: async (turnId, writeReq) => {
@@ -1194,13 +1397,28 @@ function registerIpcHandlers(): void {
         if (!wsCheck.allowed) return wsCheck;
         return ensureTrustedWorkspace(turnId, writeReq.toolName, { targetPath: writeReq.relativePath }, writeReq.signal);
       },
-      onBeforeCommand: async (turnId, command, _cwd, signal) => {
+      onBeforeCommand: async (turnId, command, cwd, signal) => {
         const wsCheck = await ensureWorkspacePresent(turnId, 'run_command', command, signal);
         if (!wsCheck.allowed) return wsCheck;
         const trustGate = await ensureTrustedWorkspace(turnId, 'run_command', { command }, signal);
         if (!trustGate.allowed) return trustGate;
         if (commandPolicy === 'deny') {
           return { allowed: false, reason: 'Command execution is denied by Tools & Permissions settings.' };
+        }
+        const isStaticServerCmd = /\b(?:python3?|py)\s+-m\s+http\.server\b|\bnpx\s+(?:--yes\s+)?serve\b|\bhttp-server\b/i.test(
+          command
+        );
+        if (isStaticServerCmd) {
+          const checkDir = cwd || wsCheck.workspaceRoot || '';
+          const hasIndex = checkDir ? fs.existsSync(path.join(checkDir, 'index.html')) : false;
+          const hasPkg = checkDir ? fs.existsSync(path.join(checkDir, 'package.json')) : false;
+          if (hasIndex && !hasPkg) {
+            return {
+              allowed: false,
+              reason:
+                'Use the built-in serve_folder tool instead of python -m http.server or static server CLI for static sites.',
+            };
+          }
         }
         return { allowed: true };
       },
@@ -1214,6 +1432,10 @@ function registerIpcHandlers(): void {
           label: info.label,
           url: info.url,
           cwd: info.cwd,
+          port: info.port,
+          pid: info.pid,
+          startedAt: info.startedAt,
+          logTail: info.logTail,
         });
         return {
           ok: true,
@@ -1245,6 +1467,10 @@ function registerIpcHandlers(): void {
           label: info.label,
           url: info.url,
           cwd: info.cwd,
+          port: info.port,
+          pid: info.pid,
+          startedAt: info.startedAt,
+          logTail: info.logTail,
         });
         return {
           ok: true,
@@ -1252,6 +1478,21 @@ function registerIpcHandlers(): void {
           url: info.url,
           processId: info.id,
         };
+      },
+      onListProcesses: async () => {
+        const now = Date.now();
+        return getProcessManager()
+          .list()
+          .map((p) => ({
+            id: p.id,
+            kind: p.kind,
+            label: p.label,
+            port: p.port,
+            url: p.url,
+            status: p.status,
+            uptimeMs: Math.max(0, now - p.startedAt),
+            logTail: p.logTail,
+          }));
       },
     });
     activeEngine = engine;
@@ -1276,7 +1517,11 @@ function registerIpcHandlers(): void {
 
     void (async () => {
       try {
-        const result = await engine.runTurn({ history, prompt: effectivePrompt });
+        const result = await engine.runTurn({
+          history,
+          prompt: effectivePrompt,
+          toolChoice: req.toolChoice,
+        });
         const existingIds = new Set(history.map((m) => m.id));
         const added = result.messages.filter(
           (m) => m.role !== 'system' && m.role !== 'user' && !existingIds.has(m.id)
@@ -1343,6 +1588,8 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   activeEngine?.cancel();
+  terminalManager?.killAll();
+  terminalManager = null;
   processManager?.stopAll();
   processManager = null;
   skillsManager?.dispose();

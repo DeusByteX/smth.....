@@ -109,10 +109,26 @@ export interface DesktopOmniApi extends Omit<OmniApi, 'providers'> {
   };
   workspace: OmniApi['workspace'] & {
     untrust: (rootPath: string) => Promise<WorkspaceInfo>;
+    listTree: (relPath?: string) => Promise<Array<{ name: string; relativePath: string; isDirectory: boolean }>>;
+    readFile: (relPath: string) => Promise<{ relativePath: string; content: string }>;
+    writeFile: (input: { relativePath: string; content: string }) => Promise<{ ok: boolean }>;
+    searchFiles: (query: string) => Promise<Array<{ file: string; line: number; text: string }>>;
+  };
+  tests: {
+    run: () => Promise<{ ok: boolean; command: string; output: string; durationMs: number }>;
+  };
+  terminal: {
+    create: () => Promise<{ id: string; cwd: string }>;
+    write: (id: string, data: string) => Promise<boolean>;
+    kill: (id: string) => Promise<boolean>;
+    onData: (listener: (ev: { id: string; chunk: string }) => void) => () => void;
+    onExit: (listener: (ev: { id: string; code: number | null }) => void) => () => void;
   };
   processes: {
     list: () => Promise<ActiveProcessInfo[]>;
     stop: (processId: string) => Promise<boolean>;
+    restart: (processId: string) => Promise<ActiveProcessInfo | null>;
+    checkUrl: (url: string) => Promise<{ ok: boolean; status?: number; elapsedMs: number; error?: string }>;
     openExternal: (url: string) => Promise<void>;
   };
   skills: {
@@ -120,6 +136,17 @@ export interface DesktopOmniApi extends Omit<OmniApi, 'providers'> {
     reload: () => Promise<SkillsSnapshot>;
     trustAndEnable: (input: { dirPath: string; name?: string }) => Promise<SkillsSnapshot>;
     setEnabled: (input: { name: string; enabled: boolean }) => Promise<SkillsSnapshot>;
+    importSkill: (source: string) => Promise<{
+      snapshot: SkillsSnapshot;
+      skillName: string;
+      destDir: string;
+      compatibility: unknown;
+      securityFlags: unknown[];
+    }>;
+    createSkill: (input: { rawMarkdown: string; target?: 'user' | 'project' }) => Promise<SkillsSnapshot>;
+    duplicateSkill: (input: { sourceName: string; newName: string }) => Promise<SkillsSnapshot>;
+    deleteSkill: (dirPath: string) => Promise<SkillsSnapshot>;
+    exportZip: (dirPath: string) => Promise<string | null>;
     onChanged: (listener: (snapshot: SkillsSnapshot) => void) => () => void;
   };
   chat: {
@@ -210,6 +237,11 @@ const api: DesktopOmniApi = {
     reload: () => ipcRenderer.invoke('skills:reload'),
     trustAndEnable: (input) => ipcRenderer.invoke('skills:trustAndEnable', input),
     setEnabled: (input) => ipcRenderer.invoke('skills:setEnabled', input),
+    importSkill: (source) => ipcRenderer.invoke('skills:import', source),
+    createSkill: (input) => ipcRenderer.invoke('skills:create', input),
+    duplicateSkill: (input) => ipcRenderer.invoke('skills:duplicate', input),
+    deleteSkill: (dirPath) => ipcRenderer.invoke('skills:delete', dirPath),
+    exportZip: (dirPath) => ipcRenderer.invoke('skills:exportZip', dirPath),
     onChanged: (listener) => {
       const handler = (_event: Electron.IpcRendererEvent, snap: SkillsSnapshot) => listener(snap);
       ipcRenderer.on('skills:changed', handler);
@@ -232,10 +264,34 @@ const api: DesktopOmniApi = {
     getCurrent: () => ipcRenderer.invoke('workspace:getCurrent'),
     trust: (rootPath) => ipcRenderer.invoke('workspace:trust', rootPath),
     untrust: (rootPath) => ipcRenderer.invoke('workspace:untrust', rootPath),
+    listTree: (relPath) => ipcRenderer.invoke('workspace:listTree', relPath),
+    readFile: (relPath) => ipcRenderer.invoke('workspace:readFile', relPath),
+    writeFile: (input) => ipcRenderer.invoke('workspace:writeFile', input),
+    searchFiles: (query) => ipcRenderer.invoke('workspace:searchFiles', query),
+  },
+  tests: {
+    run: () => ipcRenderer.invoke('tests:run'),
+  },
+  terminal: {
+    create: () => ipcRenderer.invoke('terminal:create'),
+    write: (id, data) => ipcRenderer.invoke('terminal:write', { id, data }),
+    kill: (id) => ipcRenderer.invoke('terminal:kill', id),
+    onData: (listener) => {
+      const handler = (_event: Electron.IpcRendererEvent, payload: { id: string; chunk: string }) => listener(payload);
+      ipcRenderer.on('terminal:data', handler);
+      return () => ipcRenderer.removeListener('terminal:data', handler);
+    },
+    onExit: (listener) => {
+      const handler = (_event: Electron.IpcRendererEvent, payload: { id: string; code: number | null }) => listener(payload);
+      ipcRenderer.on('terminal:exit', handler);
+      return () => ipcRenderer.removeListener('terminal:exit', handler);
+    },
   },
   processes: {
     list: () => ipcRenderer.invoke('processes:list'),
     stop: (processId) => ipcRenderer.invoke('processes:stop', processId),
+    restart: (processId) => ipcRenderer.invoke('processes:restart', processId),
+    checkUrl: (url) => ipcRenderer.invoke('processes:checkUrl', url),
     openExternal: (url) => ipcRenderer.invoke('processes:openExternal', url),
   },
   chat: {

@@ -2,12 +2,16 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import {
   AlertTriangle,
   ArrowUp,
+  Check,
+  Copy,
   Cpu,
   ExternalLink,
   FileCheck2,
+  FileText,
   FolderOpen,
   FolderPlus,
   Globe,
+  RefreshCw,
   RotateCcw,
   ShieldAlert,
   Sparkles,
@@ -16,6 +20,7 @@ import {
 } from 'lucide-react';
 import type { HubModelEntry } from '../../shared/modelsHub';
 import type { ChatUiState } from '../state/chatReducer';
+import { MarkdownText } from './MarkdownText';
 import { ModelQuickSwitcher } from './ModelQuickSwitcher';
 import { PreviewPanel } from './PreviewPanel';
 
@@ -39,11 +44,23 @@ interface ChatViewProps {
   onResolveTrustAction: (input: { turnId: string; trusted: boolean }) => void;
   onRevealFile: (filePath: string) => void;
   onStopProcess: (processId: string) => void;
+  onRestartProcess: (processId: string) => void;
+  onCheckUrl: (url: string) => Promise<{ ok: boolean; status?: number; elapsedMs: number; error?: string }>;
+  onResolveFailover: (choice: 'stay' | 'switch-back') => void;
   onOpenExternalUrl: (url: string) => void;
+  onRetryWithToolsRequired: () => void;
 }
 
 function formatMsgTime(ts: number): string {
   return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function formatUptime(ms: number): string {
+  const sec = Math.max(0, Math.floor(ms / 1000));
+  if (sec < 60) return `${sec}s`;
+  const min = Math.floor(sec / 60);
+  const rem = sec % 60;
+  return `${min}m ${rem}s`;
 }
 
 export function ChatView(props: ChatViewProps) {
@@ -51,7 +68,17 @@ export function ChatView(props: ChatViewProps) {
   const [folderNameDraft, setFolderNameDraft] = useState('');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [expandedLogs, setExpandedLogs] = useState<Record<string, boolean>>({});
+  const [copiedUrlId, setCopiedUrlId] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
+
+  const hasRunningProcess = props.state.processes.some((p) => p.status === 'running' || p.running);
+  useEffect(() => {
+    if (!hasRunningProcess) return;
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [hasRunningProcess]);
 
   useEffect(() => {
     if (props.state.turnStatus !== 'thinking' || !props.state.turnStartedAt) {
@@ -182,14 +209,60 @@ export function ChatView(props: ChatViewProps) {
                 {isInterrupted && <span className="pill-warn">interrupted</span>}
                 <span className="chat-msg-time">{formatMsgTime(msg.createdAt)}</span>
               </div>
-              <div className="chat-msg-body">{msg.content}</div>
+              <div className="chat-msg-body">
+                {isUser ? (
+                  msg.content
+                ) : (
+                  <MarkdownText
+                    text={msg.content}
+                    verifiedUrls={props.state.verifiedUrls}
+                    onOpenPreview={(url) => setPreviewUrl(url)}
+                    onOpenExternal={props.onOpenExternalUrl}
+                  />
+                )}
+              </div>
             </article>
           );
         })}
 
-        {props.state.failoverNotices.map((notice, i) => (
-          <div key={`failover-${i}`} className="muted" data-testid="chat-failover-notice" style={{ fontSize: '12px', padding: '4px 8px' }}>
-            {notice}
+        {props.state.failoverActive && (
+          <div className="chat-files-summary" data-testid="chat-fallback-badge" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span className="pill-warn">Fallback active</span>
+              <span className="muted" style={{ fontSize: '12px' }}>
+                Using <strong className="mono">{props.state.failoverActive.toModel}</strong> (from{' '}
+                <span className="mono">{props.state.failoverActive.fromModel}</span>: {props.state.failoverActive.reason})
+              </span>
+            </div>
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => props.onResolveFailover('stay')}
+              >
+                Stay
+              </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => props.onResolveFailover('switch-back')}
+              >
+                Switch back
+              </button>
+            </div>
+          </div>
+        )}
+
+        {props.state.systemNotices.map((notice) => (
+          <div
+            key={notice.id}
+            className="muted"
+            data-testid={notice.kind === 'failover' ? 'chat-failover-notice' : 'chat-system-notice'}
+            style={{ fontSize: '12px', padding: '4px 8px', display: 'flex', alignItems: 'center', gap: '6px' }}
+          >
+            <AlertTriangle size={13} />
+            <span className="mono">{formatMsgTime(notice.at)}</span>
+            <span>{notice.text}</span>
           </div>
         ))}
 
@@ -235,7 +308,12 @@ export function ChatView(props: ChatViewProps) {
               <span className="pill-ok">streaming</span>
             </div>
             <div className="chat-msg-body">
-              {props.state.streamingText}
+              <MarkdownText
+                text={props.state.streamingText}
+                verifiedUrls={props.state.verifiedUrls}
+                onOpenPreview={(url) => setPreviewUrl(url)}
+                onOpenExternal={props.onOpenExternalUrl}
+              />
               <span className="stream-cursor" aria-hidden="true" />
             </div>
           </article>
@@ -376,58 +454,160 @@ export function ChatView(props: ChatViewProps) {
           </div>
         )}
 
-        {props.state.processes.map((proc) => (
-          <div key={proc.processId} className="chat-files-summary" data-testid="chat-server-card">
-            <div className="chat-error-top" style={{ justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Globe size={15} className="accent-text" />
-                <strong>{proc.label}</strong>
-                <span className={proc.running ? 'pill-ok' : 'pill-neutral'}>
-                  {proc.running ? 'Running' : 'Stopped'}
-                </span>
-              </div>
-              {proc.url && (
-                <span className="mono" data-testid="chat-server-url" style={{ fontSize: '12px' }}>
-                  {proc.url}
-                </span>
-              )}
-            </div>
-            <div className="chat-error-actions" style={{ marginTop: '8px' }}>
-              {proc.url && proc.running && (
-                <>
+        {props.state.processes.map((proc) => {
+          const procStatus = proc.status ?? (proc.running ? 'running' : 'stopped');
+          const statusCls =
+            procStatus === 'running' ? 'pill-ok' : procStatus === 'failed' ? 'pill-danger' : 'pill-neutral';
+          const statusLabel =
+            procStatus === 'running' ? 'Running' : procStatus === 'failed' ? 'Failed' : 'Stopped';
+          const showLogs = Boolean(expandedLogs[proc.processId]);
+          return (
+            <div key={proc.processId} className="chat-files-summary" data-testid="chat-server-card">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', color: 'var(--text-primary)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <Globe size={15} className="accent-text" />
+                  <span className="mono" style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+                    {proc.label}
+                  </span>
+                  <span className={statusCls} data-testid="chat-server-status">
+                    {statusLabel}
+                  </span>
+                  {typeof proc.port === 'number' && (
+                    <span className="muted mono" style={{ fontSize: '11.5px' }}>
+                      port {proc.port}
+                    </span>
+                  )}
+                  {procStatus === 'running' && typeof proc.startedAt === 'number' && (
+                    <span className="muted mono" style={{ fontSize: '11.5px' }}>
+                      up {formatUptime(nowMs - proc.startedAt)}
+                    </span>
+                  )}
+                  {procStatus !== 'running' && proc.exitReason && (
+                    <span className="muted" style={{ fontSize: '11.5px' }}>
+                      ({proc.exitReason})
+                    </span>
+                  )}
+                </div>
+                {proc.url && (
                   <button
                     type="button"
-                    className="btn-primary"
+                    className="link-btn mono"
+                    data-testid="chat-server-url"
+                    style={{ fontSize: '12px' }}
                     onClick={() => setPreviewUrl(proc.url!)}
-                    data-testid="chat-server-preview-btn"
                   >
-                    <Globe size={13} />
-                    <span>Open Preview</span>
+                    {proc.url}
                   </button>
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() => props.onOpenExternalUrl(proc.url!)}
-                  >
-                    <ExternalLink size={13} />
-                    <span>Open in Browser</span>
-                  </button>
-                </>
-              )}
-              {proc.running && (
+                )}
+              </div>
+              <div className="chat-error-actions" style={{ marginTop: '8px', flexWrap: 'wrap' }}>
+                {proc.url && procStatus === 'running' && (
+                  <>
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      onClick={() => setPreviewUrl(proc.url!)}
+                      data-testid="chat-server-preview-btn"
+                    >
+                      <Globe size={13} />
+                      <span>Open Preview</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => props.onOpenExternalUrl(proc.url!)}
+                    >
+                      <ExternalLink size={13} />
+                      <span>Open in Browser</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      data-testid="chat-server-copy-btn"
+                      onClick={() => {
+                        void navigator.clipboard.writeText(proc.url!);
+                        setCopiedUrlId(proc.processId);
+                        setTimeout(() => setCopiedUrlId((c) => (c === proc.processId ? null : c)), 1500);
+                      }}
+                    >
+                      {copiedUrlId === proc.processId ? <Check size={13} /> : <Copy size={13} />}
+                      <span>{copiedUrlId === proc.processId ? 'Copied' : 'Copy URL'}</span>
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
-                  className="btn-danger"
-                  onClick={() => props.onStopProcess(proc.processId)}
-                  data-testid="chat-server-stop-btn"
+                  className="btn-secondary"
+                  data-testid="chat-server-logs-btn"
+                  onClick={() =>
+                    setExpandedLogs((prev) => ({ ...prev, [proc.processId]: !prev[proc.processId] }))
+                  }
                 >
-                  <Square size={12} fill="currentColor" />
-                  <span>Stop</span>
+                  <FileText size={13} />
+                  <span>{showLogs ? 'Hide Logs' : 'Logs'}</span>
                 </button>
+                {procStatus === 'running' && (
+                  <button
+                    type="button"
+                    className="btn-danger"
+                    onClick={() => props.onStopProcess(proc.processId)}
+                    data-testid="chat-server-stop-btn"
+                  >
+                    <Square size={12} fill="currentColor" />
+                    <span>Stop</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => props.onRestartProcess(proc.processId)}
+                  data-testid="chat-server-restart-btn"
+                >
+                  <RefreshCw size={12} />
+                  <span>Restart</span>
+                </button>
+              </div>
+              {showLogs && (
+                <pre
+                  className="mono"
+                  data-testid="chat-server-logs"
+                  style={{
+                    marginTop: '8px',
+                    padding: '8px',
+                    borderRadius: '6px',
+                    background: 'var(--bg-elevated, rgba(0,0,0,0.25))',
+                    fontSize: '11.5px',
+                    maxHeight: '140px',
+                    overflow: 'auto',
+                    whiteSpace: 'pre-wrap',
+                  }}
+                >
+                  {proc.logTail?.trim() || 'No log output yet.'}
+                </pre>
               )}
             </div>
+          );
+        })}
+
+        {props.state.turnStatus === 'idle' && !props.state.error && props.state.lastTurnMissedTools && (
+          <div
+            className="chat-action-card"
+            data-testid="chat-no-tools-hint"
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px' }}
+          >
+            <span className="muted" style={{ fontSize: '12.5px' }}>
+              This model didn&apos;t use tools.
+            </span>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={props.onRetryWithToolsRequired}
+              data-testid="chat-retry-tools-btn"
+            >
+              Retry with tools required
+            </button>
           </div>
-        ))}
+        )}
 
         {props.state.error && (
           <div className="chat-error-card" role="alert" data-testid="chat-error-card">

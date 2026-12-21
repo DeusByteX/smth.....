@@ -13,6 +13,7 @@ import { buildHubEntries, makeModelKey, type HubModelEntry } from '../shared/mod
 import { getDefaultSettings, type SettingCategory } from '../shared/settingsSchema';
 import type { SettingsScope, SettingsSnapshot } from '../main/settingsManager';
 import { ChatView } from './components/ChatView';
+import { EditorView } from './components/EditorView';
 import { HomeView } from './components/HomeView';
 import { LeftSidebar, type ActiveRoute } from './components/LeftSidebar';
 import { ModelsHubView } from './components/ModelsHubView';
@@ -220,6 +221,12 @@ export function App() {
     setSnapshot(next);
   };
 
+  useEffect(() => {
+    if (route === 'projects') {
+      void refreshProjects();
+    }
+  }, [route, refreshProjects]);
+
   const handleOpenProject = async () => {
     const ws = await window.omni.workspace.openDialog();
     if (!ws) return;
@@ -404,7 +411,11 @@ export function App() {
   };
 
   const dispatchChatTurn = useCallback(
-    async (sessionId: string, text: string, opts?: { clientMessageId?: string; isRetry?: boolean }) => {
+    async (
+      sessionId: string,
+      text: string,
+      opts?: { clientMessageId?: string; isRetry?: boolean; toolChoice?: 'auto' | 'required' }
+    ) => {
       const enabled = providers.filter((p) => p.enabled);
       const targetProvider =
         enabled.find((p) => p.id === defaultProviderId) ?? enabled[0] ?? null;
@@ -431,6 +442,7 @@ export function App() {
           providerId: targetProvider.id,
           clientMessageId,
           isRetry: opts?.isRetry,
+          toolChoice: opts?.toolChoice,
         });
       } catch (err) {
         dispatchChat({
@@ -523,9 +535,22 @@ export function App() {
     [providers, favorites, defaultProviderId]
   );
 
-  const activeModelKey = selectedProvider
-    ? makeModelKey(selectedProvider.id, selectedProvider.model)
-    : '';
+  const activeFailoverEntry = useMemo(() => {
+    if (!chatState.failoverActive?.toModel) return null;
+    return (
+      hubEntries.find(
+        (e) =>
+          e.id === chatState.failoverActive!.toModel ||
+          e.displayName === chatState.failoverActive!.toModel
+      ) ?? null
+    );
+  }, [chatState.failoverActive, hubEntries]);
+
+  const activeModelKey = activeFailoverEntry
+    ? activeFailoverEntry.key
+    : selectedProvider
+      ? makeModelKey(selectedProvider.id, selectedProvider.model)
+      : '';
 
   const handleToggleFavorite = (key: string) => {
     setFavorites((prev) => {
@@ -651,7 +676,37 @@ export function App() {
             onResolveTrustAction={(input) => void window.omni.chat.resolveTrustAction(input)}
             onRevealFile={(filePath) => void window.omni.files.revealInFolder(filePath)}
             onStopProcess={(processId) => void window.omni.processes.stop(processId)}
+            onRestartProcess={(processId) => {
+              void window.omni.processes.restart(processId).then(async () => {
+                const list = await window.omni.processes.list();
+                dispatchChat({ type: 'syncProcesses', processes: list });
+              });
+            }}
+            onCheckUrl={(url) => window.omni.processes.checkUrl(url)}
+            onResolveFailover={(choice) => {
+              if (choice === 'stay' && activeFailoverEntry) {
+                void handleSelectModelEntry(activeFailoverEntry);
+              }
+              dispatchChat({ type: 'resolveFailover', choice });
+            }}
             onOpenExternalUrl={(url) => void window.omni.processes.openExternal(url)}
+            onRetryWithToolsRequired={() => {
+              if (chatState.lastPrompt && activeSessionId) {
+                void dispatchChatTurn(activeSessionId, chatState.lastPrompt, {
+                  clientMessageId: chatState.lastClientMessageId,
+                  isRetry: true,
+                  toolChoice: 'required',
+                });
+              }
+            }}
+          />
+        )}
+
+        {route === 'editor' && (
+          <EditorView
+            workspaceRoot={workspace?.rootPath ?? null}
+            filesChanged={chatState.filesChanged}
+            onOpenProject={() => void handleOpenProject()}
           />
         )}
 

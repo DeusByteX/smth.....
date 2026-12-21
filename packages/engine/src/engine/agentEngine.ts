@@ -32,6 +32,7 @@ export interface AgentEngineOptions {
   onBeforeCommand?: (turnId: string, command: string, cwd: string, signal: AbortSignal) => Promise<{ allowed: boolean; reason?: string }>;
   onRunBackgroundCommand?: (turnId: string, req: { command: string; cwd: string; signal: AbortSignal }) => Promise<{ ok: boolean; output: string; url?: string; processId?: string }>;
   onServeFolder?: (turnId: string, req: { relativePath: string; signal: AbortSignal }) => Promise<{ ok: boolean; output: string; url?: string; processId?: string }>;
+  onListProcesses?: () => Promise<Array<{ id: string; kind: string; label: string; port?: number; url?: string; status: string; uptimeMs: number; logTail?: string }>>;
   onUseSkill?: (name: string) => Promise<{ ok: boolean; output: string; skill?: SkillRecord }>;
   allowedSkillDirs?: string[];
 }
@@ -39,6 +40,7 @@ export interface AgentEngineOptions {
 export interface RunTurnInput {
   history: ChatMessage[];
   prompt: string;
+  toolChoice?: 'auto' | 'required';
 }
 
 export interface RunTurnOutput {
@@ -67,6 +69,7 @@ export class AgentEngine {
   private readonly onBeforeCommand?: (turnId: string, command: string, cwd: string, signal: AbortSignal) => Promise<{ allowed: boolean; reason?: string }>;
   private readonly onRunBackgroundCommand?: (turnId: string, req: { command: string; cwd: string; signal: AbortSignal }) => Promise<{ ok: boolean; output: string; url?: string; processId?: string }>;
   private readonly onServeFolder?: (turnId: string, req: { relativePath: string; signal: AbortSignal }) => Promise<{ ok: boolean; output: string; url?: string; processId?: string }>;
+  private readonly onListProcesses?: () => Promise<Array<{ id: string; kind: string; label: string; port?: number; url?: string; status: string; uptimeMs: number; logTail?: string }>>;
   private readonly onUseSkill?: (name: string) => Promise<{ ok: boolean; output: string; skill?: SkillRecord }>;
   private readonly allowedSkillDirs: string[];
   private readonly listeners = new Set<EngineEventListener>();
@@ -88,6 +91,7 @@ export class AgentEngine {
     this.onBeforeCommand = options.onBeforeCommand;
     this.onRunBackgroundCommand = options.onRunBackgroundCommand;
     this.onServeFolder = options.onServeFolder;
+    this.onListProcesses = options.onListProcesses;
     this.onUseSkill = options.onUseSkill;
     this.allowedSkillDirs = [...(options.allowedSkillDirs ?? [])];
   }
@@ -112,6 +116,7 @@ export class AgentEngine {
     const startTime = Date.now();
     let firstTokenMs: number | undefined;
     let steps = 0;
+    let toolCallsCount = 0;
 
     this.activeController?.abort();
     const controller = new AbortController();
@@ -137,6 +142,7 @@ export class AgentEngine {
     this.emit({ type: 'turn:start', turnId, timestamp: startTime });
 
     let currentPartialDelta = '';
+    let needsParagraphBreak = false;
     try {
       while (steps < this.maxSteps) {
         if (controller.signal.aborted) {
@@ -145,14 +151,19 @@ export class AgentEngine {
         steps++;
         currentPartialDelta = '';
 
+        const stepToolChoice = steps === 1 ? input.toolChoice : undefined;
         const response = await this.callWithFailover(turnId, workingMessages, controller.signal, (delta) => {
           if (firstTokenMs === undefined) {
             firstTokenMs = Date.now() - startTime;
           }
-          const safeDelta = redactSecrets(delta, this.secretsToRedact);
+          let safeDelta = redactSecrets(delta, this.secretsToRedact);
+          if (needsParagraphBreak && safeDelta.length > 0 && !safeDelta.startsWith('\n')) {
+            safeDelta = `\n\n${safeDelta}`;
+          }
+          needsParagraphBreak = false;
           currentPartialDelta += safeDelta;
           this.emit({ type: 'stream:delta', turnId, delta: safeDelta });
-        });
+        }, stepToolChoice);
 
         const assistantMsg: ChatMessage = {
           id: crypto.randomUUID(),
@@ -166,8 +177,13 @@ export class AgentEngine {
 
         if (response.toolCalls.length === 0) {
           const durationMs = Date.now() - startTime;
-          this.emit({ type: 'turn:end', turnId, status: 'completed', durationMs, firstTokenMs, steps });
+          this.emit({ type: 'turn:end', turnId, status: 'completed', durationMs, firstTokenMs, steps, toolCallsCount });
           return { turnId, messages: appendedMessages, status: 'completed', durationMs, firstTokenMs, steps };
+        }
+
+        toolCallsCount += response.toolCalls.length;
+        if (currentPartialDelta.trim().length > 0 && !currentPartialDelta.endsWith('\n')) {
+          needsParagraphBreak = true;
         }
 
         for (const tc of response.toolCalls) {
@@ -206,6 +222,7 @@ export class AgentEngine {
             onServeFolder: this.onServeFolder
               ? (req) => this.onServeFolder!(turnId, req)
               : undefined,
+            onListProcesses: this.onListProcesses,
             onUseSkill: this.onUseSkill
               ? async (skillName) => {
                   const res = await this.onUseSkill!(skillName);
@@ -301,10 +318,11 @@ export class AgentEngine {
     turnId: string,
     messages: ChatMessage[],
     signal: AbortSignal,
-    onDelta: (delta: string) => void
+    onDelta: (delta: string) => void,
+    toolChoice?: 'auto' | 'required'
   ) {
     try {
-      return await this.callWithSingleTransientRetry(this.llm, messages, signal, onDelta);
+      return await this.callWithSingleTransientRetry(this.llm, messages, signal, onDelta, toolChoice);
     } catch (primaryErr) {
       if (signal.aborted) throw primaryErr;
       const llmErr = primaryErr instanceof LlmError ? primaryErr : null;
@@ -335,7 +353,7 @@ export class AgentEngine {
         this.llm = fb.llm;
         this.currentModelName = fb.model;
         try {
-          return await this.callWithSingleTransientRetry(this.llm, messages, signal, onDelta);
+          return await this.callWithSingleTransientRetry(this.llm, messages, signal, onDelta, toolChoice);
         } catch (fbErr) {
           lastErr = fbErr;
         }
@@ -348,12 +366,14 @@ export class AgentEngine {
     client: LlmClient,
     messages: ChatMessage[],
     signal: AbortSignal,
-    onDelta: (delta: string) => void
+    onDelta: (delta: string) => void,
+    toolChoice?: 'auto' | 'required'
   ) {
     try {
       return await client.streamChat({
         messages,
         tools: CORE_TOOL_DEFINITIONS,
+        toolChoice,
         signal,
         onDelta,
       });
@@ -367,6 +387,7 @@ export class AgentEngine {
         return await client.streamChat({
           messages,
           tools: CORE_TOOL_DEFINITIONS,
+          toolChoice,
           signal,
           onDelta,
         });

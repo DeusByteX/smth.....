@@ -45,6 +45,7 @@ export interface ToolContext {
   onBeforeCommand?: (command: string, cwd: string, signal: AbortSignal) => Promise<{ allowed: boolean; reason?: string }>;
   onRunBackgroundCommand?: (req: { command: string; cwd: string; signal: AbortSignal }) => Promise<{ ok: boolean; output: string; url?: string; processId?: string }>;
   onServeFolder?: (req: { relativePath: string; signal: AbortSignal }) => Promise<{ ok: boolean; output: string; url?: string; processId?: string }>;
+  onListProcesses?: () => Promise<Array<{ id: string; kind: string; label: string; port?: number; url?: string; status: string; uptimeMs: number; logTail?: string }>>;
   onUseSkill?: (name: string) => Promise<{ ok: boolean; output: string; skill?: SkillRecord }>;
   allowedSkillDirs?: string[];
 }
@@ -187,6 +188,31 @@ export const CORE_TOOL_DEFINITIONS: ToolDefinition[] = [
         properties: {
           path: { type: 'string', description: 'Workspace-relative folder path (defaults to ".")' },
         },
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'check_url',
+      description: 'GET a URL with timeout and return HTTP status code, timing, and first 200 bytes.',
+      parameters: {
+        type: 'object',
+        properties: {
+          url: { type: 'string', description: 'HTTP or HTTPS URL to check' },
+        },
+        required: ['url'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'list_processes',
+      description: 'List app-managed background servers and processes with pid, port, status, uptime, and log tail.',
+      parameters: {
+        type: 'object',
+        properties: {},
       },
     },
   },
@@ -472,6 +498,45 @@ export async function executeTool(
           return { ok: false, output: 'Static server is not configured.' };
         }
         return await ctx.onServeFolder({ relativePath: relPath, signal: ctx.signal });
+      }
+
+      case 'check_url': {
+        const rawUrl = String(args.url ?? '').trim();
+        let parsed: URL;
+        try {
+          parsed = new URL(rawUrl);
+        } catch {
+          return { ok: false, output: `Invalid URL: ${rawUrl}` };
+        }
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+          return { ok: false, output: 'Only http and https URLs are allowed.' };
+        }
+        const t0 = Date.now();
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 5000);
+        try {
+          const res = await fetch(parsed.toString(), { method: 'GET', signal: ctrl.signal });
+          const text = await res.text().catch(() => '');
+          return {
+            ok: res.ok,
+            output: `HTTP ${res.status} (${Date.now() - t0}ms)\n${redact(text.slice(0, 200))}`,
+          };
+        } catch (err) {
+          return {
+            ok: false,
+            output: `Unreachable (${Date.now() - t0}ms): ${err instanceof Error ? err.message : String(err)}`,
+          };
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      case 'list_processes': {
+        if (!ctx.onListProcesses) {
+          return { ok: true, output: '[]' };
+        }
+        const list = await ctx.onListProcesses();
+        return { ok: true, output: JSON.stringify(list, null, 2) };
       }
 
       case 'use_skill': {
