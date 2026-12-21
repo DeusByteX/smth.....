@@ -1,0 +1,152 @@
+{
+  "generatedAt": "2026-12-21T11:39:05.822Z",
+  "durationSeconds": 32,
+  "iterations": 73709,
+  "errors": 0,
+  "chaosResults": [
+    {
+      "mode": "429",
+      "status": "error",
+      "crashed": false
+    },
+    {
+      "mode": "503",
+      "status": "error",
+      "crashed": false
+    },
+    {
+      "mode": "bad-json",
+      "status": "completed",
+      "crashed": false
+    },
+    {
+      "mode": "malformed-tool",
+      "status": "completed",
+      "crashed": false
+    },
+    {
+      "mode": "drop",
+      "status": "error",
+      "crashed": false,
+      "partialPreserved": false
+    }
+  ],
+  "samples": [
+    {
+      "t": "2026-12-21T11:38:33.981Z",
+      "iteration": 1,
+      "rssMb": 57.86,
+      "heapUsedMb": 10.83,
+      "turnLatencyMs": 6.05
+    },
+    {
+      "t": "2026-12-21T11:38:35.981Z",
+      "iteration": 2647,
+      "rssMb": 169.73,
+      "heapUsedMb": 43.58,
+      "turnLatencyMs": 0.48
+    },
+    {
+      "t": "2026-12-21T11:38:37.981Z",
+      "iteration": 6439,
+      "rssMb": 212.25,
+      "heapUsedMb": 44.74,
+      "turnLatencyMs": 0.81
+    },
+    {
+      "t": "2026-12-21T11:38:39.981Z",
+      "iteration": 10467,
+      "rssMb": 210,
+      "heapUsedMb": 21.94,
+      "turnLatencyMs": 0.38
+    },
+    {
+      "t": "2026-12-21T11:38:41.981Z",
+      "iteration": 15109,
+      "rssMb": 218.52,
+      "heapUsedMb": 45.7,
+      "turnLatencyMs": 0.32
+    },
+    {
+      "t": "2026-12-21T11:38:43.981Z",
+      "iteration": 20020,
+      "rssMb": 219.19,
+      "heapUsedMb": 46.8,
+      "turnLatencyMs": 0.3
+    },
+    {
+      "t": "2026-12-21T11:38:45.981Z",
+      "iteration": 25030,
+      "rssMb": 219.77,
+      "heapUsedMb": 65.57,
+      "turnLatencyMs": 0.62
+    },
+    {
+      "t": "2026-12-21T11:38:47.981Z",
+      "iteration": 29855,
+      "rssMb": 216.39,
+      "heapUsedMb": 31.83,
+      "turnLatencyMs": 0.32
+    },
+    {
+      "t": "2026-12-21T11:38:49.981Z",
+      "iteration": 34496,
+      "rssMb": 223.66,
+      "heapUsedMb": 53.73,
+      "turnLatencyMs": 0.28
+    },
+    {
+      "t": "2026-12-21T11:38:51.981Z",
+      "iteration": 39411,
+      "rssMb": 223.39,
+      "heapUsedMb": 54.96,
+      "turnLatencyMs": 0.33
+    },
+    {
+      "t": "2026-12-21T11:38:53.981Z",
+      "iteration": 44045,
+      "rssMb": 221.94,
+      "heapUsedMb": 44.25,
+      "turnLatencyMs": 0.95
+    },
+    {
+      "t": "2026-12-21T11:38:55.981Z",
+      "iteration": 49058,
+      "rssMb": 220.68,
+      "heapUsedMb": 24.67,
+      "turnLatencyMs": 0.29
+    },
+    {
+      "t": "2026-12-21T11:38:57.981Z",
+      "iteration": 53923,
+      "rssMb": 229.27,
+      "heapUsedMb": 63.69,
+      "turnLatencyMs": 0.33
+    },
+    {
+      "t": "2026-12-21T11:38:59.981Z",
+      "iteration": 58851,
+      "rssMb": 232.85,
+      "heapUsedMb": 65.43,
+      "turnLatencyMs": 0.34
+    },
+    {
+      "t": "2026-12-21T11:39:01.981Z",
+      "iteration": 64056,
+      "rssMb": 234.33,
+      "heapUsedMb": 33.55,
+      "turnLatencyMs": 0.58
+    },
+    {
+      "t": "2026-12-21T11:39:03.981Z",
+      "iteration": 68919,
+      "rssMb": 232.8,
+      "heapUsedMb": 40.29,
+      "turnLatencyMs": 0.29
+    }
+  ],
+  "rssStartMb": 57.86,
+  "rssEndMb": 232.8,
+  "heapStartMb": 10.83,
+  "heapEndMb": 40.29
+}

@@ -1,0 +1,46 @@
+{
+  "references": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "command": "claude -p \"{prompt}\" --output-format json",
+      "headless": true,
+      "notes": "Requires ANTHROPIC_API_KEY or active Claude CLI auth"
+    },
+    {
+      "id": "aider",
+      "name": "Aider",
+      "command": "aider --yes --message \"{prompt}\"",
+      "headless": true,
+      "notes": "Python CLI"
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "command": "opencode run \"{prompt}\"",
+      "headless": true,
+      "notes": "Go/TS CLI"
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "command": "codex exec \"{prompt}\"",
+      "headless": true,
+      "notes": "OpenAI Codex CLI"
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "headless": false,
+      "manual_only": true,
+      "notes": "GUI IDE — manual, not measured"
+    },
+    {
+      "id": "antigravity",
+      "name": "Antigravity",
+      "headless": false,
+      "manual_only": true,
+      "notes": "GUI IDE — manual, not measured"
+    }
+  ]
+}

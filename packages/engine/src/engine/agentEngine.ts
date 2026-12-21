@@ -136,18 +136,22 @@ export class AgentEngine {
     const appendedMessages: ChatMessage[] = [workingMessages[workingMessages.length - 1]];
     this.emit({ type: 'turn:start', turnId, timestamp: startTime });
 
+    let currentPartialDelta = '';
     try {
       while (steps < this.maxSteps) {
         if (controller.signal.aborted) {
           throw new Error('Turn cancelled');
         }
         steps++;
+        currentPartialDelta = '';
 
         const response = await this.callWithFailover(turnId, workingMessages, controller.signal, (delta) => {
           if (firstTokenMs === undefined) {
             firstTokenMs = Date.now() - startTime;
           }
-          this.emit({ type: 'stream:delta', turnId, delta: redactSecrets(delta, this.secretsToRedact) });
+          const safeDelta = redactSecrets(delta, this.secretsToRedact);
+          currentPartialDelta += safeDelta;
+          this.emit({ type: 'stream:delta', turnId, delta: safeDelta });
         });
 
         const assistantMsg: ChatMessage = {
@@ -256,6 +260,14 @@ export class AgentEngine {
       this.emit({ type: 'turn:end', turnId, status: 'completed', durationMs, firstTokenMs, steps });
       return { turnId, messages: appendedMessages, status: 'completed', error: maxStepsMsg, durationMs, firstTokenMs, steps };
     } catch (err) {
+      if (currentPartialDelta.trim()) {
+        appendedMessages.push({
+          id: `assistant-partial-${turnId}`,
+          role: 'assistant',
+          content: currentPartialDelta,
+          createdAt: Date.now(),
+        });
+      }
       const durationMs = Date.now() - startTime;
       const isCancelled = controller.signal.aborted || (err instanceof Error && err.name === 'AbortError');
       const status = isCancelled ? 'cancelled' : 'error';
